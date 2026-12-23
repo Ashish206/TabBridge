@@ -1,5 +1,19 @@
-# TabBridge downloads
+# TabBridge 1.0.0 downloads
 
-[Mac ZIP](https://raw.githubusercontent.com/Ashish206/TabBridge/main/downloads/TabBridge-1.0.0-Mac.zip) · [Android APK](https://raw.githubusercontent.com/Ashish206/TabBridge/main/downloads/TabBridgeViewer-1.0.0.apk) · [Checksums](SHA256SUMS.txt) · [Installation and limitations](../README.md#downloads)
+[Mac DMG](https://raw.githubusercontent.com/Ashish206/TabBridge/main/downloads/TabBridge-1.0.0-Mac.dmg) · [Android APK](https://raw.githubusercontent.com/Ashish206/TabBridge/main/downloads/TabBridgeViewer-1.0.0.apk) · [Alternative Mac ZIP](https://raw.githubusercontent.com/Ashish206/TabBridge/main/downloads/TabBridge-1.0.0-Mac.zip)
 
-The ZIP includes the same signed APK. The Mac app uses an ad-hoc signature without Apple notarization. The optional driver installer is unsigned. See the main README before installing. If macOS blocks the download, build from reviewed source.
+**Mac** — Open the DMG and drag TabBridge onto Applications. Eject the image and launch the copy in Applications. The ZIP contains the same app. Both include the signed Android Viewer.
+
+**First launch** — The Mac app is ad-hoc signed without Apple notarization. The optional driver installer is unsigned. Read the [illustrated installation guide](../README.md#install-on-mac) before opening the download.
+
+**Android** — Use the standalone APK to pair over Wi-Fi without a cable. See [Viewer installation](../README.md#install-on-android).
+
+## Integrity
+
+[Verify just one download](../README.md#verify-a-download) or compare its SHA-256 hash with [SHA256SUMS.txt](SHA256SUMS.txt). If you have all three files and the manifest together, run this command in that directory.
+
+```sh
+shasum -a 256 -c SHA256SUMS.txt
+```
+
+Expect three OK results. Do not install a file that fails verification.

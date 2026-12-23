@@ -3,32 +3,101 @@
   <h1>TabBridge</h1>
   <p><strong>Use an Android tablet, phone or TV as a second display for your Mac.</strong></p>
   <p>Move a window onto your tablet over USB-C, or put a presentation on your TV over local Wi-Fi.<br>Keep your notes and other windows on the Mac.</p>
-  <p><a href="https://raw.githubusercontent.com/Ashish206/TabBridge/main/downloads/TabBridge-1.0.0-Mac.zip"><strong>Download for Mac</strong></a> &nbsp; · &nbsp; <a href="https://raw.githubusercontent.com/Ashish206/TabBridge/main/downloads/TabBridgeViewer-1.0.0.apk"><strong>Download Android APK</strong></a> &nbsp; · &nbsp; <a href="#quick-start">Quick start</a> &nbsp; · &nbsp; <a href="https://github.com/Ashish206/TabBridge/issues/new/choose">Report a bug</a></p>
+  <p><a href="https://raw.githubusercontent.com/Ashish206/TabBridge/main/downloads/TabBridge-1.0.0-Mac.dmg"><strong>Download for Mac · DMG</strong></a> &nbsp; · &nbsp; <a href="https://raw.githubusercontent.com/Ashish206/TabBridge/main/downloads/TabBridgeViewer-1.0.0.apk"><strong>Download Android APK</strong></a> &nbsp; · &nbsp; <a href="#install-on-mac">Installation guide</a> &nbsp; · &nbsp; <a href="https://github.com/Ashish206/TabBridge/issues/new/choose">Report a bug</a></p>
   <img src="Android/lesson4.png" width="520" alt="A Mac and an Android screen showing independent desktops">
 </div>
 
 > [!IMPORTANT]
 > **Early release with limited hardware testing.** Expect bugs. [See what we tested](#tested-hardware) before relying on TabBridge for a meeting or as your only display. Keep another way to access your Mac during setup.
 
-[Downloads](#downloads) · [Wi-Fi](#wi-fi) · [USB-C](#usb-c) · [TV](#android-tv) · [Display](#display-settings) · [Gestures](#touch-and-keyboard) · [Audio](#speakers-and-microphone) · [How it works](#how-it-works) · [FAQ](#faq) · [Contribute](#contributing)
+[Downloads](#downloads) · [Verify](#verify-a-download) · [Setup](#quick-start) · [Wi-Fi](#wi-fi) · [USB-C](#usb-c) · [TV](#android-tv) · [Display](#display-settings) · [Gestures](#touch-and-keyboard) · [Audio](#speakers-and-microphone) · [How it works](#how-it-works) · [FAQ](#faq) · [Contribute](#contributing)
 
 ## Downloads
 
 | Install on | File | Requirements |
 | --- | --- | --- |
-| Mac | [TabBridge 1.0.0 · ZIP](https://raw.githubusercontent.com/Ashish206/TabBridge/main/downloads/TabBridge-1.0.0-Mac.zip) | Apple silicon, macOS 14 or later. System audio needs 14.2 or later. |
+| Mac | [TabBridge 1.0.0 · DMG](https://raw.githubusercontent.com/Ashish206/TabBridge/main/downloads/TabBridge-1.0.0-Mac.dmg) | Apple silicon, macOS 14 or later. System audio needs 14.2 or later. |
 | Android phone, tablet or TV | [TabBridge Viewer 1.0.0 · APK](https://raw.githubusercontent.com/Ashish206/TabBridge/main/downloads/TabBridgeViewer-1.0.0.apk) | Android 8 or later, landscape. Keep Android System WebView current. |
-| Verify both files | [SHA-256 checksums](downloads/SHA256SUMS.txt) | Run `shasum -a 256 -c SHA256SUMS.txt` alongside both downloads on your Mac. |
 
-Both apps start at **1.0.0** for the first public release. Their internal build numbers are independent. The Mac ZIP includes the same Viewer APK for installation from the Mac. The standalone APK lets you start on Wi-Fi without a cable. Both Android renderers are in one app.
+[SHA-256 checksums](downloads/SHA256SUMS.txt) · [Verify a download](#verify-a-download) · [Alternative Mac ZIP](https://raw.githubusercontent.com/Ashish206/TabBridge/main/downloads/TabBridge-1.0.0-Mac.zip)
 
-**Mac signing.** The Mac app is ad-hoc signed. It has no Apple Developer ID signature or notarization. macOS may block a downloaded copy. If that happens, review the source and [build locally](#build-from-source). Keep macOS security protections enabled. The optional system audio installer is unsigned and requires administrator approval.
+The DMG and ZIP contain the same Mac app. Pick **one**. If you already have 1.0.0 from the ZIP, you can keep it. The Mac app includes the signed Android Viewer for installation over USB. For Wi-Fi setup without a cable, download the APK directly on Android.
 
-**Android signing.** The APK uses the project's Android signing key. If you install it with a browser or file manager, allow installation from that source only for the install, then turn the permission off. An update with a different key may require removing the old Viewer, which clears its saved pairings. Check the source of the update first.
+## Install on Mac
+
+### 1. Open the disk image
+
+Download the **DMG** above. [Check the file](#verify-a-download) before opening it. In Finder, go to **Downloads** and double-click `TabBridge-1.0.0-Mac.dmg`. If the window does not open, look under **Locations** in Finder for **TabBridge — Drag to Applications**.
+
+### 2. Drag TabBridge into Applications
+
+Drag the TabBridge icon on the left onto the blue **Applications** folder on the right. Wait for the copy to finish. Eject the disk image in Finder, then press **Shift + Command + A** in Finder and open **TabBridge** from Applications.
+
+<p align="center"><img src="docs/install/drag.png" width="500" alt="Mounted TabBridge disk image with the app on the left and the Applications shortcut on the right"></p>
+
+### 3. If macOS cannot verify TabBridge
+
+This release is ad-hoc signed and has no Apple Developer ID or notarization. The DMG makes copying easier. It does not change Apple's security checks. If the app opens, continue to step 4.
+
+> [!WARNING]
+> Only continue if you trust the source and have checked the download. **Stop** if the checksum differs, macOS reports malware or damage, or you are unsure. You can [review and build the source](#build-from-source) instead.
+
+1. If the alert says Apple could not verify the app, choose **Done**.
+2. Open **System Settings → Privacy & Security** and scroll down to **Security**.
+3. Find **TabBridge** and choose **Open Anyway**. Confirm **Open** if asked and authenticate on your Mac. This exception applies only to this app. Leave the overall security settings unchanged.
+
+<p align="center">
+  <img src="https://cdsassets.apple.com/live/7WUAS350/images/macos/sequoia/macos-sequoia-app-not-opened-could-not-verify-free-from-malware.png" width="29%" alt="Apple example of a verification alert with the Done button">
+  &nbsp;
+  <img src="https://cdsassets.apple.com/live/7WUAS350/images/macos/sequoia/macos-sequoia-system-settings-privacy-and-security-open-app-anyway.png" width="57%" alt="Apple example of the Open Anyway button next to the blocked app under Security">
+</p>
+
+*Example screenshots from [Apple Support](https://support.apple.com/en-in/102445). Look for TabBridge in place of “Example App”.* The button is [available for about an hour](https://support.apple.com/en-in/guide/mac-help/mh40616/mac) after a blocked launch. On a managed Mac, contact your administrator if the option is unavailable.
+
+### 4. Allow the display connection
+
+When prompted, open **System Settings → Privacy & Security → Screen & System Audio Recording**. Enable **TabBridge** so it can send the selected desktop. Quit and reopen it if macOS asks.
+
+<p align="center"><img src="docs/install/recording.png" width="531" alt="Privacy and Security in the sidebar and the Screen and System Audio Recording row"></p>
+
+- **Wi-Fi** needs Local Network access. Use a trusted network and compare the pairing code on both screens.
+- **Touch and typing** need Accessibility or Device Control permission. Leave it off for view-only use.
+- **Audio routing** uses an optional unsigned driver installer requiring administrator approval. Skip it for display-only use.
+
+## Install on Android
+
+1. For **Wi-Fi**, open the [Viewer APK](https://raw.githubusercontent.com/Ashish206/TabBridge/main/downloads/TabBridgeViewer-1.0.0.apk) on the Android device. For **USB**, use [Install Viewer](#usb-c) from the Mac app. For a TV, see [Android TV](#android-tv).
+2. If Android asks, allow installation from the browser or file manager you used, tap **Install**, then turn that source permission off again. Keep Play Protect enabled. If an update reports a signing conflict, check its source before uninstalling anything. Uninstalling clears saved pairings.
+3. Open **TabBridge Viewer** in landscape. Microphone access is optional. Both renderers are included in this app.
+
+## Verify a download
+
+A SHA-256 match confirms that the file matches the published bytes. It cannot establish that the software is safe. Use the official [Ashish206/TabBridge repository](https://github.com/Ashish206/TabBridge) as your reference.
+
+<details>
+<summary><strong>Check the Mac DMG or Android APK in Terminal</strong></summary>
+
+With the original filename in your Mac's Downloads folder, copy just the command for the file you downloaded. The commands only read the file. Look for **OK**. If the file is missing, check its name and location. If verification fails, discard it and download a fresh copy from this repository.
+
+**Mac DMG**
+
+```sh
+cd "$HOME/Downloads" && printf '%s\n' 'e2bbef961cb998f6582813be02e7f8953a707f4b4ea2a99814848ede0533a89a  TabBridge-1.0.0-Mac.dmg' | shasum -a 256 -c -
+```
+
+**Android APK downloaded to the Mac**
+
+```sh
+cd "$HOME/Downloads" && printf '%s\n' 'ec09b1b8e37109f99c6bde958ed7ca1ab1bb3edfbd7a65d472635dd75f515235  TabBridgeViewer-1.0.0.apk' | shasum -a 256 -c -
+```
+
+For the ZIP or another folder, type `shasum -a 256 ` with a trailing space, drag the file into Terminal and press Return. Compare all 64 characters with the matching entry in [SHA256SUMS.txt](downloads/SHA256SUMS.txt).
+
+</details>
 
 ## Quick start
 
-Extract the ZIP, move **TabBridge.app** to Applications and open it while signed in to your Mac. Allow **Screen & System Audio Recording** so TabBridge can send the selected desktop. For an independent workspace, leave **Share main screen** off and choose **Extended display**.
+Open TabBridge on the Mac. For an independent workspace, leave **Share main screen** off and choose **Extended display**.
 
 | If you want to… | Start here |
 | --- | --- |

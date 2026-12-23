@@ -1,2 +1,3 @@
 250ef6c41ec98c7fb33c945cda23c9e611c22484a11adc2bf7ba64d6b874fd0a  TabBridge-1.0.0-Mac.zip
 ec09b1b8e37109f99c6bde958ed7ca1ab1bb3edfbd7a65d472635dd75f515235  TabBridgeViewer-1.0.0.apk
+e2bbef961cb998f6582813be02e7f8953a707f4b4ea2a99814848ede0533a89a  TabBridge-1.0.0-Mac.dmg
