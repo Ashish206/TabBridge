@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict>
+<key>CFBundleExecutable</key><string>TabBridgeAudio</string>
+<key>CFBundleIdentifier</key><string>local.tabbridge.audio.driver</string>
+<key>CFBundlePackageType</key><string>BNDL</string>
+<key>CFBundleName</key><string>TabBridgeAudio</string>
+<key>CFBundleVersion</key><string>1</string>
+<key>CFBundleShortVersionString</key><string>1.0</string>
+<key>CFPlugInFactories</key><dict>
+<key>F30B0107-A1CC-404F-875A-A98D4EDE109B</key><string>TabBridgeFactory</string>
+</dict>
+<key>CFPlugInTypes</key><dict>
+<key>443ABAB8-E7B3-491A-B985-BEB9187030DB</key>
+<array><string>F30B0107-A1CC-404F-875A-A98D4EDE109B</string></array>
+</dict>
+</dict></plist>

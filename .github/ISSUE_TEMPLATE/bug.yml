@@ -1,0 +1,66 @@
+name: Bug report
+description: Report a connection, display, audio, input or installation problem
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: "Check existing issues first. Keep codes, serial numbers, IP addresses and personal content private. Report security issues privately to findashish6@gmail.com."
+  - type: input
+    id: versions
+    attributes:
+      label: Mac app and Android Viewer versions
+      placeholder: "Mac 1.0.0, Viewer 1.0.0"
+    validations:
+      required: true
+  - type: input
+    id: devices
+    attributes:
+      label: Mac and Android device models and OS versions
+    validations:
+      required: true
+  - type: dropdown
+    id: connection
+    attributes:
+      label: Connection
+      options:
+        - Wi-Fi
+        - USB-C
+        - Both
+        - Switching between connections
+        - Installation or setup
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: renderer
+    attributes:
+      label: Renderer
+      options:
+        - WebView
+        - Native
+        - Both
+        - Browser fallback
+        - Unknown or not connected
+  - type: input
+    id: image
+    attributes:
+      label: Resolution, UI scale, target FPS and Crisp & Clear setting
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include how often it happens and whether this worked in an earlier release.
+    validations:
+      required: true
+  - type: textarea
+    id: results
+    attributes:
+      label: Expected and actual behavior
+      description: Include the exact error or Test motion result when relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Additional context or redacted screenshots
+      description: Remove personal content, addresses, serials, logs containing tokens and any pairing information.

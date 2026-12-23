@@ -1,0 +1,41 @@
+TabBridge 1.0.0 for Mac  •  Viewer 1.0.0 for Android
+Apple silicon, macOS 14+  /  Android 8+ in landscape
+https://github.com/Ashish206/TabBridge
+
+Before you start
+This Mac app is ad-hoc signed. It is not Apple Developer ID signed or notarized.
+If macOS blocks it, review the source and build it locally. Keep macOS security
+protections enabled. The Android APK is signed and included in the Mac app.
+Download the separate APK for wireless setup without a cable.
+
+1  Wi-Fi
+   Use the same private network. Allow TabBridge Local Network and Screen &
+   System Audio Recording on Mac. Open the Viewer on Android. The mic is
+   optional. If you grant microphone access, tapping Connect on Android can
+   start sending audio to the Mac.
+
+   On Mac, choose Wi-Fi → Pair over Wi-Fi or Setup → My Devices → Add device.
+   On Android, choose Pair over Wi-Fi and select the Mac. Compare all 12
+   characters and approve on both screens only if they match. Select Connect.
+
+2  Android TV
+   To install from the Mac, use Setup → Install on TV. Enable debugging on
+   Android TV and install Android tools on the Mac if prompted. Choose the TV
+   by name, click Check TV and approve your Mac on the TV. Confirm the model.
+   Choose Install & open. Pair over Wi-Fi as above using the remote. Turn off
+   debugging after setup. If the TV does not support network installation,
+   use the signed APK with the TV's own installer.
+
+3  USB-C
+   Use a data cable. Enable Developer options and USB debugging, then approve
+   only your Mac. On Mac, open Setup → Check device → USB device… to install
+   Viewer. Allow screen recording, choose USB-C and click Connect.
+
+Leave Share main screen off for an independent desktop. Move the pointer
+past the selected edge. Try Auto and WebView first. Use Audio & Touch for
+optional controls. Touch needs macOS Device Control or Accessibility access.
+The audio driver is optional. It requires admin approval and is not notarized.
+
+One Android screen at a time. The Mac must be awake, unlocked and signed in.
+Use the information button for gestures. Report bugs with device models and
+versions at https://github.com/Ashish206/TabBridge/issues

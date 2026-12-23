@@ -1,0 +1,348 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080b10">
+<title>TabBridge • Android display</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#05070b;color:#fff;font:16px system-ui;touch-action:manipulation}
+canvas{display:block;position:fixed;background:black}
+#pointer{pointer-events:none;position:fixed;top:0;left:0;will-change:transform;filter:drop-shadow(0 1px 1px #0005)}
+section{position:fixed;inset:0;background:radial-gradient(ellipse at top,#172536,#090c12 75%);display:grid;place-content:center;text-align:center;padding:24px}
+h1{font-size:clamp(28px,5vw,48px);margin:14px 0 0;letter-spacing:-1px}p{color:#b3c0cf;margin:12px 0 22px}b{color:#67ddc9;letter-spacing:3px;font-size:12px}
+button{background:#86ecda;color:#082927;font:600 16px system-ui;border:0;padding:14px 24px;border-radius:40px;justify-self:center}
+#expand{position:fixed;bottom:18px;right:18px;box-shadow:0 1px 18px #0007}
+[hidden],:fullscreen #expand{display:none}
+</style>
+<canvas></canvas><img hidden id="pointer" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='52' viewBox='0 0 20 26'%3E%3Cpath d='M2 2V21L7 16L11 24L15 22L11 14H18Z' stroke='white' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E"><button id="expand" hidden>Full screen</button>
+<section><b>TABBRIDGE • DISPLAY</b><h1>Connecting to your Mac</h1><p>Keep your Android device unlocked.</p><button id="retry" hidden>Try again</button></section>
+<script>
+const panel=document.querySelector('section'), canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d',{alpha:false,colorSpace:"srgb",desynchronized:true}), expand=document.querySelector('#expand'), retry=document.querySelector('#retry')
+let key=location.hash.slice(1)
+try{if(!key)key=sessionStorage.getItem('key')
+if(key){sessionStorage.setItem('key',key);history.replaceState(null,'','/')}}catch{}
+let lock=null, running=false, stop, timeout, pending, drawing=false
+let seq=0, synced=false, active=false, moves=0, vw=0, vh=0, pixelAligned=false
+let left=0,topInset=0,shownW=0,shownH=0,layoutDirty=true
+const pointer=document.querySelector('#pointer')
+let hotX=2,hotY=2,pw=20,ph=26,px=-1,py=-1,bw=1,bh=1,scheduled=false
+function move(){
+ scheduled=false
+ if(px<0||!running||!panel.hidden||!bw||!bh){pointer.hidden=true;return}
+ const d=devicePixelRatio, sx=shownW/bw,sy=shownH/bh
+ const x=Math.round(left+(px-hotX)*sx)/d,y=Math.round(topInset+(py-hotY)*sy)/d
+ if(layoutDirty){
+  pointer.style.width=pw*sx/d+'px';pointer.style.height=ph*sy/d+'px';layoutDirty=false
+ }
+ pointer.style.transform='translate3d('+x+'px,'+y+'px,0)';pointer.hidden=false
+}
+function schedule(){if(!scheduled){scheduled=true;requestAnimationFrame(move)}}
+const inApp=/; wv\)/.test(navigator.userAgent||'')
+const isFull=()=>inApp||!!document.fullscreenElement
+let generation=0, pointerOn=false, streamEpoch=0, preferVideo=typeof VideoDecoder==='function'
+let decoder=null,vidCount=0,fps=0,frameCount=0,clock=0,format=0,settled=false,ackPending=false,ackNext=false
+let repairThrough=0,lastVideo=0,videoWatch,attempts=0,retryTimer,frameUS=16667
+// Count separate video images available at animation ticks. Decoder callbacks
+// can come in bursts. Several draws between two ticks count as one update.
+let dragDrawn=false,ticks=0,paints=0,lastTickVideo=0,lastDecodedAt=0,watching=false
+const readyFrames=[],regionMap=new Map()
+// Each masked video update covers every tile changed since the last RGB
+// patch. Keeping this union on the Mac makes dropping decoded frames safe.
+function paintRegion(frame,w,h,mask){
+ const stride=Math.ceil(w/512), cols=Math.ceil(w/64),rows=Math.ceil(h/64)
+ const view=new DataView(mask.buffer,mask.byteOffset,mask.byteLength)
+ const origin=view.getUint32(0),cropped=origin!==0xffffffff
+ const x=cropped?origin>>>16:0,y=cropped?origin&65535:0
+ const rw=cropped?frame.displayWidth:w,rh=cropped?frame.displayHeight:h
+ ctx.save()
+ try{
+  ctx.beginPath()
+  for(let row=0;row<rows;){
+   const start=4+row*stride
+   let next=row+1
+   outer:while(next<rows){
+    for(let i=0;i<stride;i++)if(mask[start+i]!==mask[4+next*stride+i])break outer
+    next++
+   }
+   let left=-1
+   for(let col=0;col<=cols;col++){
+    if(col<cols&&(mask[start+(col>>3)]&(1<<(col&7)))){if(left<0)left=col}
+    else if(left>=0){ctx.rect(left*64,row*64,(col-left)*64,(next-row)*64);left=-1}
+   }
+   row=next
+  }
+  ctx.clip()
+  ctx.imageSmoothingEnabled=!cropped
+  ctx.drawImage(frame,x,y,rw,rh)
+ }finally{ctx.restore()}
+}
+function discardVideo(){while(readyFrames.length)readyFrames.shift().frame.close()}
+function paintVideo(item){
+ const {frame,serial,w,height,epoch}=item
+ try{
+  if(epoch!==streamEpoch||!running||serial<=Math.max(seq,repairThrough))return false
+  if(canvas.width!==w||canvas.height!==height){
+   canvas.width=w;canvas.height=height
+  }
+  if(item.mask)paintRegion(frame,w,height,item.mask)
+  else{
+   ctx.imageSmoothingEnabled=frame.displayWidth!==w||frame.displayHeight!==height
+   ctx.drawImage(frame,0,0,w,height)
+  }
+  format=1;presented(serial,false)
+  return true
+ }catch{useImages(epoch);return false}finally{frame.close()}
+}
+function sampleTick(epoch){
+ if(epoch!==streamEpoch||!running)return
+ if(document.hidden||performance.now()-lastDecodedAt>220){discardVideo();watching=false;return}
+ ticks++
+ if(readyFrames.length){
+  if(paintVideo(readyFrames.shift()))paints++
+ }else if((dragDrawn||frameUS>=16667||format===2)&&vidCount!==lastTickVideo&&!settled)paints++
+ dragDrawn=false
+ lastTickVideo=vidCount
+ requestAnimationFrame(()=>sampleTick(epoch))
+}
+function sampleVideo(){
+ lastDecodedAt=performance.now()
+ if(!watching){
+  watching=true
+  const epoch=streamEpoch
+  requestAnimationFrame(()=>sampleTick(epoch))
+ }
+}
+async function reportSize(){
+ if(!running||!panel.hidden)return
+ if(ackPending){ackNext=true;return}
+ ackPending=true
+ const epoch=streamEpoch
+ try{
+  do{
+   ackNext=false
+   const fields=[canvas.width,canvas.height,vw,vh,+isFull(),+pixelAligned,seq,+active,moves,generation,+inApp,vidCount,fps,+settled,format,paints,ticks]
+   await fetch('/drawn/'+key+'/'+fields.join('/'),{cache:'no-store',signal:stop.signal})
+  }while(ackNext&&running&&epoch===streamEpoch)
+ }catch{}finally{if(epoch===streamEpoch)ackPending=false}
+}
+function size(w,h){
+ const d=devicePixelRatio
+ vw=w||Math.round(document.body.getBoundingClientRect().width*d)
+ vh=h||Math.round(document.body.getBoundingClientRect().height*d)
+ pixelAligned=isFull()&&Math.abs(vw-canvas.width)<=2&&Math.abs(vh-canvas.height)<=2
+ const scale=pixelAligned?1:Math.min(vw/canvas.width,vh/canvas.height)
+ shownW=Math.round(canvas.width*scale);shownH=Math.round(canvas.height*scale)
+ left=Math.trunc((vw-shownW)/2);topInset=Math.trunc((vh-shownH)/2)
+ Object.assign(canvas.style,{left:left/d+'px',top:topInset/d+'px',width:shownW/d+'px',height:shownH/d+'px',imageRendering:pixelAligned?'pixelated':'auto'})
+ layoutDirty=true;schedule();reportSize()
+}
+const observer=new ResizeObserver(([entry])=>{
+ const b=entry.devicePixelContentBoxSize?.[0];size(b?.inlineSize,b?.blockSize)
+})
+try{observer.observe(document.body,{box:'device-pixel-content-box'})}catch{observer.observe(document.body)}
+window.addEventListener('resize',()=>size())
+document.addEventListener('fullscreenchange',()=>size())
+async function pointerFeed(signal){
+ if(synced)return
+ synced=true
+ let last=''
+ while(!signal.aborted){
+  try{
+   const r=await fetch('/pointer/'+key,{cache:'no-store',signal})
+   if(!r.ok)break
+   const reader=r.body.getReader(), decoder=new TextDecoder()
+   let buffer=''
+   while(!signal.aborted){
+    const {value,done}=await reader.read();if(done)break
+    buffer+=decoder.decode(value,{stream:true})
+    let end
+    while((end=buffer.indexOf('\n'))>=0){
+     const line=buffer.slice(0,end);buffer=buffer.slice(end+1)
+     const f=line.split(' ')
+     if(f[0]==='S'){
+      const img=new Image()
+      img.onload=()=>{if(!signal.aborted){pointer.src=img.src;hotX=+f[1];hotY=+f[2];pw=+f[3];ph=+f[4];layoutDirty=true;schedule()}}
+      img.src='data:image/png;base64,'+f[5]
+     }else if(f[0]==='P'){
+      const first=!active
+      active=true
+      if(last!==line){
+       px=+f[1];py=+f[2];bw=+f[3];bh=+f[4];last=line;schedule()
+       if(px>=0&&++moves===1)reportSize()
+      }
+      if(first)reportSize()
+     }
+    }
+   }
+  }catch{}
+  if(signal.aborted)break
+  active=false;pointer.hidden=true;last='';reportSize()
+  await new Promise(resolve=>setTimeout(resolve,350))
+ }
+}
+async function lossless(data){
+ const header=new DataView(data.buffer,data.byteOffset,data.length)
+ const id=header.getUint32(4),w=header.getUint32(8),h=header.getUint32(12),count=header.getUint32(16)
+ const repair=data[3]===50
+ if((count&&!repair&&id!==seq+1)||count>4096||w>4096||h>4096)throw Error('Invalid update')
+ if(id<=seq)return
+ // Freeze the last good image while the native patch decodes. A late
+ // lower-resolution callback must not paint on top of a newer click.
+ if(repair||!count){repairThrough=id;discardVideo()}
+ const epoch=streamEpoch
+ const bitmap=await createImageBitmap(new Blob([data.subarray(20+count*4)],{type:'image/png'}),{colorSpaceConversion:'none'})
+ try{
+  if(!running||epoch!==streamEpoch||id<=seq)return
+  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+  ctx.imageSmoothingEnabled=false
+  if(!count||repair){
+   discardVideo()
+   for(const k of regionMap.keys())if(k<=id)regionMap.delete(k)
+  }
+  if(!count)ctx.drawImage(bitmap,0,0)
+  for(let i=0;i<count;i++){
+   const x=header.getUint16(20+i*4),y=header.getUint16(22+i*4)
+   const dx=Math.min(64,w-x),dy=Math.min(64,h-y)
+   ctx.drawImage(bitmap,(i%32)*64,Math.floor(i/32)*64,dx,dy,x,y,dx,dy)
+  }
+ }finally{bitmap.close()}
+ presented(id,true)
+}
+function presented(id,exact){
+ seq=id;settled=exact;attempts=0
+ if(!exact)sampleVideo()
+ const now=performance.now()
+ if(!clock)clock=now
+ frameCount++
+ if(now-clock>=900){
+  fps=Math.round(frameCount*1000/(now-clock));frameCount=0;clock=now
+ }
+ if(panel.hidden){reportSize();return}
+ panel.hidden=true;expand.hidden=inApp;awake();size()
+ if(pointerOn)pointerFeed(stop.signal)
+}
+function useImages(epoch){
+ if(epoch!==streamEpoch||!running)return
+ preferVideo=false;stop.abort()
+}
+function avc(data){
+ const h=new DataView(data.buffer,data.byteOffset,data.length)
+ const id=h.getUint32(4),w=h.getUint32(8),height=h.getUint32(12),flags=h.getUint32(16),idr=flags&1
+ const epoch=streamEpoch
+ const offset=20+((flags&0x8000)?4+Math.ceil(w/512)*Math.ceil(height/64):0)
+ if(data.length<=offset+7||w>4096||height>4096){useImages(epoch);return}
+ if(offset>20)regionMap.set(id,{mask:data.slice(20,offset),immediate:!!(flags&0x4000)})
+ if(!decoder){
+  if(!idr){useImages(epoch);return}
+  const codec='avc1.'+[data[offset+5],data[offset+6],data[offset+7]].map(x=>x.toString(16).padStart(2,'0')).join('')
+  decoder=new VideoDecoder({
+   output(frame){
+    const serial=Math.round(frame.timestamp/frameUS)
+    if(!running||epoch!==streamEpoch||serial<=Math.max(seq,repairThrough)){frame.close();return}
+    vidCount++
+    const region=regionMap.get(serial),mask=region?.mask
+    for(const k of regionMap.keys())if(k<=serial)regionMap.delete(k)
+    const item={frame,serial,w,height,epoch,mask}
+    // A drag packet covers the full set of changed tiles. Submit the
+    // newest position to the canvas as soon as the decoder produces it.
+    if(region?.immediate){discardVideo();if(paintVideo(item))dragDrawn=true;return}
+    if(frameUS>=16667){paintVideo(item);return}
+    // Absorb one frame of USB jitter. Drop only decoded images, never
+    // compressed AVC dependencies. Use one new image per animation tick.
+    if(readyFrames.length>=2)readyFrames.shift().frame.close()
+    readyFrames.push(item);sampleVideo()
+   },
+   error(){useImages(epoch)}
+  })
+  decoder.configure({codec,codedWidth:(flags>>>16)||w,codedHeight:((flags>>>1)&8191)||height,optimizeForLatency:true,hardwareAcceleration:'prefer-hardware'})
+ }
+ // AWM1 carries the same already acknowledged desktop solely to prepare
+ // decoding. No pixels from this packet may reach the canvas or FPS counts.
+ const warm=data[1]===87
+ if(warm){
+  if(id!==seq+1||offset!==20){useImages(epoch);return}
+  seq=id
+ }
+ decoder.decode(new EncodedVideoChunk({type:idr?'key':'delta',timestamp:id*frameUS,duration:frameUS,data:data.subarray(offset)}))
+ if(warm){reportSize();return}
+ lastVideo=id
+ if(!videoWatch)videoWatch=setInterval(()=>{
+  if(lastVideo>seq+2&&seq===videoWatchSeq)useImages(epoch)
+  videoWatchSeq=seq
+ },700)
+}
+let videoWatchSeq=-1
+async function motionJPEG(data){
+ const id=new DataView(data.buffer,data.byteOffset,data.length).getUint32(4)
+ const frame=await createImageBitmap(new Blob([data.subarray(20)],{type:'image/jpeg'}))
+ try{
+  if(!running||id<=seq)return
+  if(canvas.width!==frame.width||canvas.height!==frame.height){canvas.width=frame.width;canvas.height=frame.height}
+  ctx.drawImage(frame,0,0);format=2;vidCount++;presented(id,false)
+ }finally{frame.close()}
+}
+async function awake(){try{if(!document.hidden && (!lock||lock.released))lock=await navigator.wakeLock.request('screen')}catch{}}
+expand.onclick=async()=>{try{await document.documentElement.requestFullscreen({navigationUI:'hide'});await awake();await screen.orientation.lock('landscape')}catch{}}
+document.onvisibilitychange=()=>{if(!document.hidden && running){awake();reportSize()}}
+setInterval(()=>{if(running&&panel.hidden)reportSize()},1100)
+async function draw(){
+ if(drawing)return
+ drawing=true
+ try{while(pending && running){
+  const data=pending;pending=null
+  const frame=await createImageBitmap(new Blob([data],{type:'image/jpeg'}))
+  if(!running){frame.close();break}
+  if(canvas.width!==frame.width||canvas.height!==frame.height){canvas.width=frame.width;canvas.height=frame.height}
+  ctx.drawImage(frame,0,0);frame.close()
+  if(!panel.hidden){panel.hidden=true;expand.hidden=inApp;awake();size()}
+ }}catch{stop.abort()}finally{drawing=false}
+}
+function watchdog(){clearTimeout(timeout);timeout=setTimeout(()=>stop.abort(),panel.hidden?12000:6000)}
+async function start(){
+ if(running)return
+ clearTimeout(retryTimer);streamEpoch++;ackPending=false;ackNext=false
+ ticks=0;paints=0;lastTickVideo=0;watching=false
+ clock=0;frameCount=0;fps=0;format=0;vidCount=0;settled=false;lastVideo=0;repairThrough=0;videoWatchSeq=-1
+ synced=false;active=false;moves=0;seq=0;px=-1;running=true;retry.hidden=true;stop=new AbortController();watchdog()
+ try{
+  const r=await fetch((preferVideo?'/video/':'/display/')+key,{cache:'no-store',signal:stop.signal})
+  if(!r.ok)throw Error()
+  const requested=Number(r.headers.get('X-FPS'))
+  frameUS=Math.round(1000000/([30,60,90,120].includes(requested)?requested:60))
+  generation=Number(r.headers.get('X-Session'));pointerOn=r.headers.get('X-Pointer')==='1'
+  const reader=r.body.getReader()
+  // Each image has a four-byte big-endian length. Zero is an idle heartbeat.
+  let target=new Uint8Array(4),n=0,header=true
+  while(true){
+   const {value,done}=await reader.read();if(done)break
+   watchdog()
+   for(let i=0;i<value.length;){
+    const take=Math.min(value.length-i,target.length-n)
+    target.set(value.subarray(i,i+take),n);i+=take;n+=take
+    if(n!==target.length)continue
+    n=0
+    if(header){
+     const len=new DataView(target.buffer).getUint32(0)
+     if(!len)continue
+     if(len>32*1024*1024)throw Error()
+     target=new Uint8Array(len);header=false
+    }else{
+     if(target[0]===82&&target[1]===71&&target[2]===66&&(target[3]===49||target[3]===50))await lossless(target)
+     else if(target[0]===65){try{avc(target)}catch{useImages(streamEpoch);throw Error()}}
+     else if(target[0]===74)await motionJPEG(target)
+     else{pending=target;draw()}
+     target=new Uint8Array(4);header=true
+    }
+   }
+  }
+ }catch{}finally{
+  running=false;clearInterval(videoWatch);videoWatch=null
+  if(decoder&&decoder.state!=='closed')decoder.close()
+  discardVideo();regionMap.clear();decoder=null;stop.abort();clearTimeout(timeout);pending=null;lock?.release().catch(()=>{});lock=null
+  pointer.hidden=true;canvas.width=1;panel.hidden=false;expand.hidden=true;retry.hidden=false
+  attempts++
+  document.querySelector('h1').textContent=attempts<10?'Reconnecting…':'Display disconnected'
+  document.querySelector('p').textContent='Check the connection. For Wi-Fi, go back to the Viewer and tap Connect.'
+  if(attempts<10)retryTimer=setTimeout(start,attempts===1?200:900)
+ }
+}
+retry.onclick=start;start()
+</script></html>

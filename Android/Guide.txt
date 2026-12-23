@@ -1,0 +1,37 @@
+# Pair over Wi-Fi
+Join the same network|Open TabBridge on your unlocked Mac and install Viewer on Android. Join the same private Wi-Fi. A Mac on Ethernet can also work on the same local network. Guest networks may block discovery. No USB debugging is needed for the wireless desktop.
+Install on Android TV|In Mac Setup choose Install on TV. Enable debugging on your TV. Select its name, choose Check TV and allow your Mac. After checking the model, click Install & open. Disable debugging after installation. A separate TV installer can also open the APK.
+Start on the Mac|Choose Setup → My Devices → Add device. Allow Local Network and Screen & System Audio Recording for TabBridge. Leave the pairing screen open.
+Select the Mac on Android|Tap Pair over Wi-Fi or My Devices → Add a Mac over Wi-Fi. Choose your Mac within two minutes. If it is missing, enter the address displayed by TabBridge. Use arrows and OK on a TV.
+Compare both screens|The illustration shows an example. Compare all 12 characters on your devices. If they match, tap Codes match on Android and Codes match · Pair on Mac within 90 seconds. Cancel if they differ.
+Open your desktop|Tap Connect when Mac online appears. Pairing requires an unlocked Mac user session. The Viewer cannot show FileVault or the first login screen.
+# My Devices
+Add a second device|Choose Setup → My Devices → Add device on the Mac. Repeat the Wi-Fi steps on the new device. Your previous pairings stay saved. Only one display can be connected at a time.
+Return to a saved device|Open the saved Android Viewer on the same Wi-Fi. Click Connect next to its name in Setup → My Devices on Mac. With Viewer 1.0.0 in the foreground, the request lasts 30 seconds. You can also tap Connect on Android. No new code is needed.
+Switch between Macs|On Android open My Devices, select a saved Mac and tap Connect. Make sure this Android device is selected on that Mac. A new Mac needs its own one-time code comparison.
+Read your history|On Mac choose Setup → My Devices → History for the last 50 local events. Clear history keeps the pairing keys. Devices forgotten before this update must pair again.
+Remove access|Click the trash icon beside a saved device on the Mac and confirm Forget. Disconnect first if it is in use. Remove it from the Android list too if needed. Only share your desktop with devices you trust.
+# USB and switching
+Enable debugging|On Android open Settings → About phone or tablet. Tap Build number seven times. On Samsung, look in Software information. On Xiaomi, tap the OS or MIUI version. Enable USB debugging in Developer options.
+Install the Viewer|Unlock Android, connect a USB data cable and approve your own Mac. Choose USB-C → Setup → Check device. Install USB tools if prompted. Click Install Viewer, check the model and approve Install on Android.
+Xiaomi Pad or Redmi|If Install via USB is unavailable, use Copy APK to Downloads. In Android Files → Downloads open the new TabBridgeViewer APK and tap Install. Click Check installation on the Mac. Leave the cable connected.
+Connect or test|Click Connect on Mac. Test USB sends a sample card instead of your desktop. Disconnect that test before starting the display. USB debugging grants broad device access. Turn it off when no longer needed.
+Switch during use|Select Wi-Fi or USB-C in the Mac connection menu. Use the switch button at the bottom. For a new tablet choose Pair & switch and approve it on Android. Keep the cable attached until the picture returns. Cancel switch keeps the original connection. Start the mic again after a switch.
+# Display and quality
+Extend the desktop|Choose Extended display and set the side. Move the pointer past that edge of the Mac. Use Displays to adjust the alignment.
+Choose a main display|Main display moves the primary desktop to the tablet for this session. Share main screen shows the existing desktop, including private windows. Check this setting for each Wi-Fi device.
+Keep text sharp|Start with Auto and Crisp & Clear. A smaller workspace enlarges controls. UI scale changes rendering density. WebView is recommended. Native is experimental. FPS is a target and depends on the panel, network and content.
+Change settings|Apply restarts the session. On Wi-Fi tap Connect again. Use Test motion to measure the frames delivered while scrolling.
+Startup and sleep|Open at login runs after Mac sign-in. USB auto reconnect remembers your last cable device. Use a charger, keyboard and mouse with the lid closed. Some Macs still sleep. A sleeping or locked Mac cannot stream the desktop.
+# Touch and gestures
+Enable touch|In Audio & Touch turn on Touch control. Allow TabBridge under Mac Privacy & Security → Device Control and Data Access or Accessibility. This permits mouse and keyboard control.
+One finger|Tap to click. Double tap to open. Drag to move a window or select text. Hold still for a right click.
+Two fingers|Tap for a right click. Slide to scroll and flick to coast. Touch again to stop. Pinch to zoom in supported apps.
+Three fingers|Tap for the keyboard, microphone and shortcuts. Swipe left or right for Spaces and full-screen apps. Swipe up for Mission Control or down for app windows.
+If Spaces do not move|Create a second desktop in Mission Control. Enable the Control + arrow shortcuts in Mac Keyboard settings. Start the swipe away from Android’s screen edge.
+# Speakers and microphone
+Install once on Mac|In Audio & Touch click Install audio driver. Approve the macOS installer as an administrator. It adds a system-wide audio device. If Audio driver installed appears, skip this step. Restart the Mac if the device is missing after installation.
+Play through Android|Turn on Tablet audio. Open Sound settings → Output and select TabBridge. Choose Selected Sound Output Device for alerts. Adjust volume on Android. Other apps and notifications can also be heard.
+Use the tablet mic|Select TabBridge in Mac Sound → Input and in the meeting app. Viewer asks for microphone access on first launch. Choose While using the app. You can change this in Android Settings at any time.
+Start and stop|Tap Connect on Android to share your mic automatically if you granted permission. With permission denied you can still use the display. For a session started from the Mac or USB, tap three fingers → Mic → Start mic. The red button stops sharing. Leaving the Viewer or disconnecting also stops the mic.
+If the level stays flat|Check Android Settings → Apps → TabBridge Viewer → Permissions → Microphone and the system microphone privacy switch. Close other apps using the mic. Select your Mac microphone again for local input.

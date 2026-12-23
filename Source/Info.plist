@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleIdentifier</key><string>local.tabbridge.usb</string>
+<key>CFBundleIconFile</key><string>TabBridge.icns</string>
+<key>CFBundleName</key><string>TabBridge</string>
+<key>CFBundleExecutable</key><string>TabBridge</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleVersion</key><string>40</string>
+<key>CFBundleShortVersionString</key><string>1.0.0</string>
+<key>LSMinimumSystemVersion</key><string>14.0</string>
+<key>NSHighResolutionCapable</key><true/>
+<key>NSLocalNetworkUsageDescription</key><string>Discover nearby TVs, install the Viewer on a selected TV and connect your paired Android display.</string>
+<key>NSBonjourServices</key><array><string>_tabbridge._tcp</string><string>_androidtvremote2._tcp</string><string>_androidtvremote._tcp</string><string>_googlecast._tcp</string><string>_adb-tls-connect._tcp</string><string>_adb-tls-pairing._tcp</string><string>_adb._tcp</string></array>
+<key>NSAudioCaptureUsageDescription</key><string>Play Mac system audio through your connected Android Viewer when Tablet audio is on. This audio tap does not record the Mac microphone.</string>
+<key>NSScreenCaptureUsageDescription</key><string>Send the selected display to your connected Android device over USB or local Wi-Fi.</string>
+</dict></plist>
