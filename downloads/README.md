@@ -8,9 +8,11 @@
 
 **Android** — Use the standalone APK to pair over Wi-Fi without a cable. See [Viewer installation](../README.md#install-on-android).
 
+[Troubleshoot installation, connection and display problems](../README.md#troubleshooting)
+
 ## Integrity
 
-[Verify just one download](../README.md#verify-a-download) or compare its SHA-256 hash with [SHA256SUMS.txt](SHA256SUMS.txt). If you have all three files and the manifest together, run this command in that directory.
+Compare the SHA-256 hash of your download with [SHA256SUMS.txt](SHA256SUMS.txt). If you have all three files and the manifest together, run this command in that directory.
 
 ```sh
 shasum -a 256 -c SHA256SUMS.txt

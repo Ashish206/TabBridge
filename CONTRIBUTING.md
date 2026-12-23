@@ -20,9 +20,31 @@ A device report is useful even if you cannot build the project. Please share the
 | [encoder-tests](encoder-tests) | Video format, frame timing and sample decoding checks |
 | [downloads](downloads) | Maintainer-prepared binaries and SHA-256 checksums |
 
+## Build from source
+
+Use an Apple silicon Mac with Xcode Command Line Tools, a recent macOS SDK, Python 3, OpenSSL, JDK 17, Android SDK platform API 31 or later and Android Build Tools with D8. Set `JAVA_HOME` and `ANDROID_HOME`. Custom toolchains can use `ANDROID_JAR` and either `D8` or `R8_JAR`.
+
+```sh
+git clone https://github.com/Ashish206/TabBridge.git
+cd TabBridge
+./Source/build.command
+open TabBridge.app
+```
+
+The script builds the Viewer if missing, verifies its signature, packages the optional driver and signs the Mac app locally. It does not install the driver. Local builds generate an Android signing identity in `.signing/` unless you specify `TABBRIDGE_SIGNING_DIR`. Keep that directory private and backed up. A locally generated key cannot update an APK signed with the project's release key.
+
+After editing Android code, rebuild the APK first. The tests use synthetic frames and simulated devices. Use Node.js 20 or newer for the main suite. The optional codec suite needs FFmpeg with libx264 and ffprobe.
+
+```sh
+REBUILD=1 python3 -B Android/build.py
+./Source/build.command
+./Tests.command
+./encoder-tests/verify.sh
+```
+
 ## Making a change
 
-1. Follow the [build instructions](README.md#build-from-source) on a Mac. Keep the Android signing directory outside version control.
+1. Follow the [build instructions](#build-from-source) on a Mac. Keep the Android signing directory outside version control.
 2. Create a focused branch. Explain the user-visible problem in the issue or pull request.
 3. Change the smallest relevant component. When you change the wire format, check how an older Viewer or Mac behaves.
 4. Run `./Tests.command` after building. Run `./encoder-tests/verify.sh` for rendering or codec changes. Record skipped tests and why.
