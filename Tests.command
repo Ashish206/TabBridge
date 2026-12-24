@@ -21,12 +21,13 @@ xcrun clang -fobjc-arc -O2 -framework Cocoa device_test.m -o "$temporary/device_
 xcrun clang -fobjc-arc -O2 -Wno-deprecated-declarations -framework Cocoa -framework Security wifi_test.m -o "$temporary/wifi_test"
 xcrun clang -fobjc-arc -O2 -Wno-deprecated-declarations -framework Cocoa -framework Security touch_test.m -o "$temporary/touch_test"
 if [[ -n "${JAVA_HOME:-}" ]]; then
-    "$JAVA_HOME/bin/javac" -d "$temporary" Android/NativeCanvas.java NativeCanvasTest.java Android/Route.java RouteTest.java Android/Swipe.java Android/Scroll.java Android/MicPolicy.java MicPolicyTest.java SwipeTest.java ScrollTest.java
+    "$JAVA_HOME/bin/javac" -d "$temporary" Android/NativeCanvas.java NativeCanvasTest.java Android/Route.java RouteTest.java Android/Swipe.java Android/Scroll.java Android/MicPolicy.java MicPolicyTest.java SwipeTest.java ScrollTest.java Android/SessionPolicy.java SessionPolicyTest.java
     "$JAVA_HOME/bin/java" -ea -cp "$temporary" local.tabbridge.viewer.NativeCanvasTest
     "$JAVA_HOME/bin/java" -ea -cp "$temporary" local.tabbridge.viewer.RouteTest
     "$JAVA_HOME/bin/java" -ea -cp "$temporary" local.tabbridge.viewer.SwipeTest
     "$JAVA_HOME/bin/java" -ea -cp "$temporary" local.tabbridge.viewer.ScrollTest
     "$JAVA_HOME/bin/java" -ea -cp "$temporary" local.tabbridge.viewer.MicPolicyTest
+    "$JAVA_HOME/bin/java" -ea -cp "$temporary" local.tabbridge.viewer.SessionPolicyTest
 fi
 xcrun clang -O2 -fobjc-arc -framework Cocoa -framework CoreVideo -framework CoreImage -framework VideoToolbox fit_test.m -o "$temporary/fit_test"
 xcrun clang -O2 -fobjc-arc -framework Cocoa -framework CoreAudio sound_test.m -o "$temporary/sound_test"

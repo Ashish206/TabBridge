@@ -6,8 +6,8 @@
 <key>CFBundleName</key><string>TabBridge</string>
 <key>CFBundleExecutable</key><string>TabBridge</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleVersion</key><string>40</string>
-<key>CFBundleShortVersionString</key><string>1.0.0</string>
+<key>CFBundleVersion</key><string>41</string>
+<key>CFBundleShortVersionString</key><string>1.1.0</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 <key>NSHighResolutionCapable</key><true/>
 <key>NSLocalNetworkUsageDescription</key><string>Discover nearby TVs, install the Viewer on a selected TV and connect your paired Android display.</string>

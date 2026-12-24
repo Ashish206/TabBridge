@@ -41,7 +41,7 @@ final class SavedMacs {
         ArrayList<String> labels=new ArrayList<>();
         for(String key:keys){
             long t=p.getLong("last."+key,0);
-            labels.add((key.equals(w.pin)?"✓  ":"")+"Mac  ·  "+key.substring(0,6).toUpperCase(Locale.US)+"   /   "+p.getString("addr."+key,"")+
+            labels.add((key.equals(w.pin)?"✓  ":"")+p.getString("name."+key,"Mac")+"  ·  "+key.substring(0,6).toUpperCase(Locale.US)+"   /   "+p.getString("addr."+key,"")+
                 (t>0?"\nLast used  "+java.text.DateFormat.getDateTimeInstance(2,3).format(new Date(t)):"\nPaired"));
         }
         labels.add("＋  Add a Mac over Wi-Fi");
@@ -49,7 +49,7 @@ final class SavedMacs {
             if(w.joining||w.stopped||w.streaming)return;
             if(i==keys.size()){new DirectPair(w).choose();return;}
             String key=keys.get(i),alias=p.getString("key."+key,""),ip=p.getString("addr."+key,"");
-            new AlertDialog.Builder(w.app).setTitle("Mac  ·  "+key.substring(0,6).toUpperCase(Locale.US))
+            new AlertDialog.Builder(w.app).setTitle(p.getString("name."+key,"Mac")+"  ·  "+key.substring(0,6).toUpperCase(Locale.US))
                 .setMessage("Choose Setup → My Devices on this Mac and select this Android device. Connect shares the microphone if permission is granted.")
                 .setPositiveButton("Connect",(x,m)->{
                     if(w.joining||w.stopped||w.streaming||alias.isEmpty())return;
@@ -58,11 +58,20 @@ final class SavedMacs {
                 .setTitle("Forget this Mac?").setMessage("To reconnect later you will need to pair again.")
                 .setNegativeButton("Cancel",null).setPositiveButton("Forget",(a,b)->{
                     if(w.joining||w.stopped||w.streaming)return;
-                    SharedPreferences.Editor e=p.edit().remove("key."+key).remove("addr."+key).remove("last."+key);
+                    SharedPreferences.Editor e=p.edit().remove("key."+key).remove("addr."+key).remove("last."+key).remove("name."+key);
                     if(key.equals(w.pin))e.remove("alias").remove("ip").remove("pin");
                     if(e.commit())try{Wireless.storage().deleteEntry(alias);}catch(Exception ignored){}
                     w.home();
-                }).show()).setNegativeButton("Cancel",null).show();
+                }).show()).setNegativeButton("Rename…",(x,m)->{
+                    EditText field=new EditText(w.app);field.setSingleLine(true);field.setHint("Work Mac");
+                    field.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(36)});
+                    field.setText(p.getString("name."+key,""));
+                    new AlertDialog.Builder(w.app).setTitle("Name this Mac").setView(field)
+                        .setNegativeButton("Cancel",null).setPositiveButton("Save",(dg,idx)->{
+                            String name=field.getText().toString().trim();
+                            if(!name.isEmpty()){p.edit().putString("name."+key,name).apply();show(w);}
+                        }).show();
+                }).show();
         }).setNegativeButton("Done",null).show();
     }
 }

@@ -45,7 +45,7 @@ def xml():
     activity=tag('activity',dict(name=pkg+'.Viewer',exported=True,screenOrientation=6,noHistory=False),tag('intent-filter',{},tag('action',dict(name='android.intent.action.MAIN'))+tag('category',dict(name='android.intent.category.LAUNCHER'))+tag('category',dict(name='android.intent.category.LEANBACK_LAUNCHER'))))
     activity+=tag('activity',dict(name=pkg+'.UsbViewer',permission='android.permission.DUMP',exported=True,screenOrientation=6,noHistory=False))
     app=tag('application',dict(icon=0x7f010000,banner=0x7f010000,label='TabBridge Viewer',allowBackup=False,usesCleartextTraffic=True,hardwareAccelerated=True),activity)
-    body=tag('manifest',dict(package=pkg,versionCode=19,versionName='1.0.0'),
+    body=tag('manifest',dict(package=pkg,versionCode=20,versionName='1.1.0'),
        tag('uses-sdk',dict(minSdkVersion=26,targetSdkVersion=34))+
        tag('uses-permission',dict(name='android.permission.INTERNET'))+tag('uses-permission',dict(name='android.permission.ACCESS_NETWORK_STATE'))+tag('uses-permission',dict(name='android.permission.RECORD_AUDIO'))+
        b''.join(tag('uses-feature',dict(name=f,required=False)) for f in ('android.hardware.touchscreen','android.software.leanback','android.hardware.microphone'))+app)

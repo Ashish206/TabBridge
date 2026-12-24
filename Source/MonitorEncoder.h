@@ -30,6 +30,7 @@ static void TBDeliverReadyUnits(NSMutableArray<TBPendingAccessUnit *> *pending) 
 // frames BEFORE compression. After dropping encoded bytes, request an IDR.
 @interface MonitorEncoder : NSObject {
     VTCompressionSessionRef _session;
+    int _fullRate;
     int32_t _width, _height, _fps;
     int64_t _frameNumber;
     BOOL _needsIDR;
@@ -37,6 +38,7 @@ static void TBDeliverReadyUnits(NSMutableArray<TBPendingAccessUnit *> *pending) 
     dispatch_queue_t _delivery;
     NSMutableArray<TBPendingAccessUnit *> *_pending;
 }
+-(void)budget:(int)level;
 @property(nonatomic,readonly) BOOL hardware;
 @property(nonatomic,readonly) OSStatus lastStatus;
 -(instancetype)initWithWidth:(int32_t)width height:(int32_t)height;
@@ -108,6 +110,11 @@ static NSData *TBAnnexUnit(CMSampleBufferRef sample, BOOL *isKey) {
     return out;
 }
 @implementation MonitorEncoder
+-(void)budget:(int)level{
+    if(!_session||!_fullRate)return;
+    int bps=(int)(_fullRate*(level==2?.48:level==1?.74:1.));
+    VTSessionSetProperty(_session,kVTCompressionPropertyKey_AverageBitRate,(__bridge CFNumberRef)@(bps));
+}
 -(void)closeSession {
     if(_session){VTCompressionSessionInvalidate(_session);CFRelease(_session);_session=NULL;}
 }
@@ -145,6 +152,7 @@ static NSData *TBAnnexUnit(CMSampleBufferRef sample, BOOL *isKey) {
     const int64_t pixels=(int64_t)_width*_height;
     int bps=_fps>60?(int)MIN(80000000LL,MAX(22000000LL,16LL*pixels)):
                       (int)MIN(60000000LL,MAX(14000000LL,10LL*pixels));
+    _fullRate=bps;
     e=VTSessionSetProperty(_session,kVTCompressionPropertyKey_AverageBitRate,(__bridge CFNumberRef)@(bps));
     if(e)return e;
     VTSessionSetProperty(_session,kVTCompressionPropertyKey_ColorPrimaries,kCVImageBufferColorPrimaries_ITU_R_709_2);

@@ -5,11 +5,24 @@ body:
   - type: markdown
     attributes:
       value: "Check existing issues first. Keep codes, serial numbers, IP addresses and personal content private. Report security issues privately to findashish6@gmail.com."
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where did the problem occur?
+      options:
+        - Installation, permissions or updates
+        - Pairing, switching or reconnecting
+        - Display or performance
+        - Floating menu, gestures or keyboard
+        - Speakers or microphone
+        - Shared clipboard
+        - Android TV
+        - Other
   - type: input
     id: versions
     attributes:
       label: Mac app and Android Viewer versions
-      placeholder: "Mac 1.0.0, Viewer 1.0.0"
+      placeholder: "Mac 1.1.0, Viewer 1.1.0"
     validations:
       required: true
   - type: input
@@ -44,7 +57,8 @@ body:
   - type: input
     id: image
     attributes:
-      label: Resolution, UI scale, target FPS and Crisp & Clear setting
+      label: Resolution, UI scale, target FPS, Crisp & Clear and Adaptive quality
+      description: For motion issues, add measured FPS and ACK from Performance. Leave blank for setup issues.
   - type: textarea
     id: steps
     attributes:

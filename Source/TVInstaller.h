@@ -144,7 +144,7 @@ static NSString *tbTVIdentity(TBTVTools *tools,NSString *addr,NSString **problem
     BOOL install=[self.checked isEqual:serial]&&self.identity.length;
     NSString *verified=self.identity;
     self.busy=YES;[self refreshTV];
-    self.status.stringValue=install?@"Installing Viewer 1.0.0… Approve Install on the TV if asked.":@"Checking your TV… Look for an Allow debugging message on the TV.";
+    self.status.stringValue=install?@"Installing Viewer 1.1.0… Approve Install on the TV if asked.":@"Checking your TV… Look for an Allow debugging message on the TV.";
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED,0),^{
         BOOL ok=NO,opened=NO;NSString *error=nil,*model=nil;
         if(![self.tools start])error=@"Could not start the Android TV tools. Close this window and try again.";
@@ -166,7 +166,7 @@ static NSString *tbTVIdentity(TBTVTools *tools,NSString *addr,NSString **problem
                     NSString *msg=apk?[self.tools tv:serial command:@[@"install",@"-r",apk] ok:&ok]:nil;
                     if(!msg||!ok||![msg containsString:@"Success"])error=[NSString stringWithFormat:@"Viewer was not installed. Check the TV for a prompt.\n%@",msg.length>180?[msg substringToIndex:180]:msg?:@"APK missing"];
                 }
-                if(!error&&![self.tools current:serial])error=@"Android did not confirm Viewer 1.0.0. No apps were removed.";
+                if(!error&&![self.tools current:serial])error=@"Android did not confirm Viewer 1.1.0. No apps were removed.";
                 if(!error){
                     NSString *s=[self.tools tv:serial command:@[@"shell",@"am",@"start",@"-W",@"-n",@"local.tabbridge.viewer/.Viewer"] ok:&ok];
                     opened=ok&&[s containsString:@"Status: ok"]&&![s containsString:@"Error:"];
@@ -177,7 +177,7 @@ static NSString *tbTVIdentity(TBTVTools *tools,NSString *addr,NSString **problem
         onMain(^{
             self.busy=NO;self.done=opened;self.checked=error?nil:serial;self.identity=error?nil:model;
             [self updateList:tbTVGroup(self.scan.rows.allValues)];
-            self.status.stringValue=error? :opened?[NSString stringWithFormat:@"Viewer 1.0.0 opened on %@. Choose Pair over Wi-Fi here and on your TV. You can turn off debugging after installation.",model]:[NSString stringWithFormat:@"%@\nConfirm this is your TV. Viewer uses the local network. Microphone access is optional.",model];
+            self.status.stringValue=error? :opened?[NSString stringWithFormat:@"Viewer 1.1.0 opened on %@. Choose Pair over Wi-Fi here and on your TV. You can turn off debugging after installation.",model]:[NSString stringWithFormat:@"%@\nConfirm this is your TV. Viewer uses the local network. Microphone access is optional.",model];
             [self refreshTV];
         });
     });

@@ -49,7 +49,9 @@ public class Viewer extends Activity implements SurfaceHolder.Callback {
         if(wifi==null&&!trustedUsb)return;
         micToggle();
     }
-    boolean micGranted(){return checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)==0;}
+    boolean checking;
+    boolean hasMic(){return getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_MICROPHONE);}
+    boolean micGranted(){return hasMic()&&checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)==0;}
     void askMic(int code){
         if(permissionPending||micGranted()||isFinishing())return;
         permissionPending=true;
@@ -58,9 +60,10 @@ public class Viewer extends Activity implements SurfaceHolder.Callback {
     }
     protected void onPostResume(){
         super.onPostResume();
-        if(MicPolicy.prompt(micGranted(),getSharedPreferences("setup",0).getBoolean("askedMic",false)))
+        if(hasMic()&&MicPolicy.prompt(micGranted(),getSharedPreferences("setup",0).getBoolean("askedMic",false)))
             askMic(MicPolicy.FIRST);
         else if(confirmWhenResumed){confirmWhenResumed=false;micToggle();}
+        if(!permissionPending&&touch==null)Support.check(this,false);
         if(wifi!=null){wifi.updateMic();wifi.networkState();}
         if(touch!=null&&touch.offerRetry){
             Touch owner=touch;owner.offerRetry=false;
@@ -84,6 +87,7 @@ public class Viewer extends Activity implements SurfaceHolder.Callback {
           }).show();
     }
     void micToggle(){
+        if(!hasMic()){Toast.makeText(this,"No microphone available",1).show();return;}
         if(mic!=null){stopMic();return;}
         if(!foreground||touch==null)return;
         if(wifi==null&&!trustedUsb){
@@ -152,7 +156,8 @@ public class Viewer extends Activity implements SurfaceHolder.Callback {
     static int read(byte[] a,int at){return (a[at]<<24)|((a[at+1]&255)<<16)|((a[at+2]&255)<<8)|(a[at+3]&255);}
     boolean trustedUsb,nativeChoice,changingRoute;
     Route nextRoute;volatile Route returnRoute;
-    public Object onRetainNonConfigurationInstance(){return nextRoute;}
+    Wireless.Recovery recovery;
+    public Object onRetainNonConfigurationInstance(){return nextRoute!=null?nextRoute:recovery;}
     void changeTo(Route destination){
         if(changingRoute||isFinishing()||isDestroyed())return;
         changingRoute=true;nextRoute=destination;stopMic();
@@ -231,9 +236,15 @@ public class Viewer extends Activity implements SurfaceHolder.Callback {
         if(u==null){wifi=new Wireless(this);return;}
         display(u,getIntent().getBooleanExtra("native",false));
     }
+    public boolean dispatchKeyEvent(KeyEvent e){
+        if(touch!=null&&!touch.typing&&(e.getKeyCode()==KeyEvent.KEYCODE_MENU||e.getKeyCode()==KeyEvent.KEYCODE_DPAD_CENTER)){
+            if(e.getAction()==KeyEvent.ACTION_UP)touch.quick.open();return true;
+        }
+        return super.dispatchKeyEvent(e);
+    }
     public void onBackPressed(){
         if(touch!=null&&touch.typing){touch.keyboard(false);return;}
-        if(wifi!=null&&wifi.streaming){wifi.home();return;}
+        if(touch!=null){if(QuickMenu.hidden(this))touch.quick.open();else touch.quick.disconnect();return;}
         super.onBackPressed();
     }
     void content(View v){
@@ -270,7 +281,7 @@ public class Viewer extends Activity implements SurfaceHolder.Callback {
     }
     void fail(Throwable t){
         if(closed)return;
-        runOnUiThread(()->{if(!closed){shutdown();openWeb();}});
+        runOnUiThread(()->{if(!closed){shutdown();Toast.makeText(this,"Native interrupted. Using WebView.",1).show();openWeb();}});
     }
     public void surfaceDestroyed(SurfaceHolder holder){shutdown();}
     protected void onStop(){
@@ -287,7 +298,7 @@ public class Viewer extends Activity implements SurfaceHolder.Callback {
     protected void onResume(){
         super.onResume();foreground=true;
         if(key!=null&&sound==null)sound=new Sound(this);
-        if(closed&&web==null&&!isFinishing())openWeb();
+        if(closed&&web==null&&!isFinishing()){Toast.makeText(this,"Resuming in WebView",0).show();openWeb();}
     }
     void shutdown(){
         if(closed||gl==null)return;

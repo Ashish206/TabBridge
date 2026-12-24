@@ -117,7 +117,7 @@ static BOOL hasViewer(NSString *serial){
 }
 // A copied APK is not an installation. Check the version Android registered.
 static BOOL tbViewerVersion(NSString *dump){
-    NSRegularExpression *re=[NSRegularExpression regularExpressionWithPattern:@"(?m)^\\s*versionCode=19(?:\\s|$)" options:0 error:nil];
+    NSRegularExpression *re=[NSRegularExpression regularExpressionWithPattern:@"(?m)^\\s*versionCode=20(?:\\s|$)" options:0 error:nil];
     return dump.length&&[re firstMatchInString:dump options:0 range:NSMakeRange(0,dump.length)]!=nil;
 }
 static BOOL currentViewer(NSString *serial){

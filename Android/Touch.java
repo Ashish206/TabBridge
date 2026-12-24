@@ -16,6 +16,7 @@ final class Touch extends FrameLayout {
     final View input;
     final HorizontalScrollView bar;
     final Button micStop;
+    Button link;final QuickMenu quick;
     final InputMethodManager ime;
     final Handler main=new Handler(Looper.getMainLooper());
     final LinkedBlockingDeque<String> queue=new LinkedBlockingDeque<>(128);
@@ -70,7 +71,7 @@ final class Touch extends FrameLayout {
         info.setOnClickListener(x->app.guide());keys.addView(info,dp(52),dp(44));
         if(app.wifi!=null||app.trustedUsb){
             String dest=app.wifi!=null?"USB-C":"Wi-Fi";
-            Button link=new Button(v);link.setAllCaps(false);link.setText("Switch to "+dest);
+            link=new Button(v);link.setAllCaps(false);link.setText("Switch to "+dest);
             link.setTextColor(Color.WHITE);link.setBackgroundColor(0xff12527d);
             link.setOnClickListener(x->{
                 keyboard(false);
@@ -101,6 +102,7 @@ final class Touch extends FrameLayout {
             if(Build.VERSION.SDK_INT>=30&&typing&&!insets.isVisible(WindowInsets.Type.ime())){typing=false;bar.setVisibility(GONE);}
             return insets;
         });
+        quick=new QuickMenu(this);
         new Thread(this::connect,"TB touch").start();
         if(app.wifi!=null||app.trustedUsb)new Thread(this::requests,"TB mic controls").start();
     }
@@ -164,20 +166,25 @@ final class Touch extends FrameLayout {
                 BufferedReader in=new BufferedReader(new InputStreamReader(c.getInputStream(),"US-ASCII"));
                 String s=in.readLine();
                 if(s==null||!s.contains(" 200 "))return;
-                boolean modern=false;
-                while((s=in.readLine())!=null&&!s.isEmpty())if(s.equals("X-Route: 39"))modern=true;
+                boolean modern=false,tools=false;
+                while((s=in.readLine())!=null&&!s.isEmpty()){
+                    if(s.equals("X-Route: 39"))modern=true;
+                    if(s.equals("X-Tools: 11"))tools=true;
+                }
                 while(!stop&&s!=null){
                     String message=app.foreground?"READY38":"PAUSED";
                     if(modern&&app.trustedUsb&&app.foreground)message=(WifiSetup.connected(app)?"READY39 ":"NOWIFI39 ")+identity;
                     if(pairReply!=null){message=pairReply;pairReply=null;}
                     else if(failedTicket!=null){message="FAILED "+failedTicket;failedTicket=null;}
                     else if(switchRequested&&app.foreground){message="SWITCH38";switchRequested=false;}
+                    if(tools)message="V110 "+message;
                     c.getOutputStream().write((message+"\n").getBytes("US-ASCII"));
                     s=in.readLine();
                     if("JOIN39".equals(s))app.runOnUiThread(()->WifiSetup.prompt(this,false));
                     if(s!=null&&s.startsWith("PAIR39 ")){String cmd=s;app.runOnUiThread(()->WifiSetup.confirmPair(this,cmd));}
                     if("ASK".equals(s))app.runOnUiThread(()->app.promptFromMac(this));
-                    if("LIVE".equals(s)&&app.returnRoute!=null)app.runOnUiThread(()->app.routeLive(this));
+                    if("LIVE USB".equals(s)||"LIVE".equals(s)){boolean seen="LIVE USB".equals(s);post(()->{if(!stop)quick.cable(seen);});}
+                    if(("LIVE".equals(s)||"LIVE USB".equals(s))&&app.returnRoute!=null)app.runOnUiThread(()->app.routeLive(this));
                     if(s!=null&&s.startsWith("ROUTE ")){String cmd=s;app.runOnUiThread(()->app.tryRoute(this,cmd));}
                     Thread.sleep(550);
                 }
@@ -186,7 +193,7 @@ final class Touch extends FrameLayout {
         }
     }
     void close(){
-        stop=true;main.removeCallbacksAndMessages(null);if(trustDialog!=null)trustDialog.dismiss();
+        stop=true;quick.close();main.removeCallbacksAndMessages(null);if(trustDialog!=null)trustDialog.dismiss();
         new Thread(()->{try{if(controls!=null)controls.close();if(socket!=null)socket.close();}catch(Exception ignored){}}).start();
     }
     void micStatus(String text){
@@ -194,7 +201,7 @@ final class Touch extends FrameLayout {
     }
     boolean inBar;
     public boolean dispatchTouchEvent(MotionEvent e){
-        if(e.getActionMasked()==0)inBar=(bar.getVisibility()==VISIBLE&&e.getY()<=bar.getHeight())||(micStop.getVisibility()==VISIBLE&&e.getX()>=micStop.getLeft()&&e.getY()<=micStop.getBottom());
+        if(e.getActionMasked()==0)inBar=quick.hit(e.getX(),e.getY())||(bar.getVisibility()==VISIBLE&&e.getY()<=bar.getHeight())||(micStop.getVisibility()==VISIBLE&&e.getX()>=micStop.getLeft()&&e.getY()<=micStop.getBottom());
         if(!enabled||inBar)return super.dispatchTouchEvent(e);
         return gesture(e);
     }

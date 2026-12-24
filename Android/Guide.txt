@@ -7,7 +7,7 @@ Compare both screens|The illustration shows an example. Compare all 12 character
 Open your desktop|Tap Connect when Mac online appears. Pairing requires an unlocked Mac user session. The Viewer cannot show FileVault or the first login screen.
 # My Devices
 Add a second device|Choose Setup → My Devices → Add device on the Mac. Repeat the Wi-Fi steps on the new device. Your previous pairings stay saved. Only one display can be connected at a time.
-Return to a saved device|Open the saved Android Viewer on the same Wi-Fi. Click Connect next to its name in Setup → My Devices on Mac. With Viewer 1.0.0 in the foreground, the request lasts 30 seconds. You can also tap Connect on Android. No new code is needed.
+Return to a saved device|Open the saved Android Viewer on the same Wi-Fi. Click Connect next to its name in Setup → My Devices on Mac. With Viewer 1.1.0 in the foreground, the request lasts 30 seconds. You can also tap Connect on Android. No new code is needed.
 Switch between Macs|On Android open My Devices, select a saved Mac and tap Connect. Make sure this Android device is selected on that Mac. A new Mac needs its own one-time code comparison.
 Read your history|On Mac choose Setup → My Devices → History for the last 50 local events. Clear history keeps the pairing keys. Devices forgotten before this update must pair again.
 Remove access|Click the trash icon beside a saved device on the Mac and confirm Forget. Disconnect first if it is in use. Remove it from the Android list too if needed. Only share your desktop with devices you trust.
@@ -21,7 +21,7 @@ Switch during use|Select Wi-Fi or USB-C in the Mac connection menu. Use the swit
 Extend the desktop|Choose Extended display and set the side. Move the pointer past that edge of the Mac. Use Displays to adjust the alignment.
 Choose a main display|Main display moves the primary desktop to the tablet for this session. Share main screen shows the existing desktop, including private windows. Check this setting for each Wi-Fi device.
 Keep text sharp|Start with Auto and Crisp & Clear. A smaller workspace enlarges controls. UI scale changes rendering density. WebView is recommended. Native is experimental. FPS is a target and depends on the panel, network and content.
-Change settings|Apply restarts the session. On Wi-Fi tap Connect again. Use Test motion to measure the frames delivered while scrolling.
+Change settings|Apply reconnects the updated Viewer. Keep it open. If recovery times out, tap Connect. Use Test motion to measure the frames delivered while scrolling.
 Startup and sleep|Open at login runs after Mac sign-in. USB auto reconnect remembers your last cable device. Use a charger, keyboard and mouse with the lid closed. Some Macs still sleep. A sleeping or locked Mac cannot stream the desktop.
 # Touch and gestures
 Enable touch|In Audio & Touch turn on Touch control. Allow TabBridge under Mac Privacy & Security → Device Control and Data Access or Accessibility. This permits mouse and keyboard control.
@@ -35,3 +35,15 @@ Play through Android|Turn on Tablet audio. Open Sound settings → Output and se
 Use the tablet mic|Select TabBridge in Mac Sound → Input and in the meeting app. Viewer asks for microphone access on first launch. Choose While using the app. You can change this in Android Settings at any time.
 Start and stop|Tap Connect on Android to share your mic automatically if you granted permission. With permission denied you can still use the display. For a session started from the Mac or USB, tap three fingers → Mic → Start mic. The red button stops sharing. Leaving the Viewer or disconnecting also stops the mic.
 If the level stays flat|Check Android Settings → Apps → TabBridge Viewer → Permissions → Microphone and the system microphone privacy switch. Close other apps using the mic. Select your Mac microphone again for local input.
+
+# Session controls
+Open the menu|Tap ••• on Android or press OK on the TV remote. You can use local controls even if Touch control is off. Keyboard input needs Touch access on the Mac.
+Hide the floating icon|Choose Hide floating icon from the ••• menu or Android Help. Press Android Back with the keyboard closed, or TV OK, to open the menu and choose Show floating icon. Your preference stays on this device.
+Switch and recover|Keep the cable attached until the picture returns. After a short Wi-Fi interruption, keep Viewer in front for up to 42 seconds. Use Cancel reconnect to stop. Restart the mic after switching or reconnecting.
+Share text|Enable Shared Clipboard on Mac Home for this session. On Android select ••• → Shared clipboard → From Mac or To Mac. Transfer plain text up to 16 KB. Avoid sensitive data. Turn off sharing when done.
+Performance|On Mac Home or Android •••, choose Performance. A still desktop may show zero draws. Adaptive quality lowers motion bitrate and frame rate on slow links and recovers as conditions improve.
+Close or quit|Closing the Mac window keeps TabBridge running by default. Open the menu bar display icon to return, disconnect or quit. Change this behavior in Setup.
+# Support and updates
+Rename a device|Choose My Devices → Rename on Mac, or tap a saved Mac on Android and select Rename. Names stay local. Compare device IDs and last use before forgetting similar entries.
+Get help|Use Support on Mac or the info button on Android. Choose Troubleshoot for setup checks or Report a bug to copy basic diagnostics. Never include passwords, pairing secrets or personal screenshots in a public issue.
+Updates|Both apps can check GitHub for stable releases. Weekly checks are optional and require internet. Install updates manually. Keep both apps on the same version for all features.

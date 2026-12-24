@@ -91,8 +91,11 @@ final class DirectPair {
         owner.detail.setText("Make sure Pair over Wi-Fi is open on "+ip+".");
         Display display=app.getWindowManager().getDefaultDisplay();
         android.graphics.Point size=new android.graphics.Point();display.getRealSize(size);
-        int hz=60;
-        for(Display.Mode mode:display.getSupportedModes())hz=Math.max(hz,Math.round(mode.getRefreshRate()));
+        int hz=Math.round(display.getRefreshRate());
+        Display.Mode active=display.getMode();
+        for(Display.Mode mode:display.getSupportedModes())
+            if(mode.getPhysicalWidth()==active.getPhysicalWidth()&&mode.getPhysicalHeight()==active.getPhysicalHeight())
+                hz=Math.max(hz,Math.round(mode.getRefreshRate()));
         String model=Build.MODEL.replaceAll("[^a-zA-Z0-9._-]","_");
         if(model.isEmpty())model="Android";
         String details=Math.max(size.x,size.y)+" "+Math.min(size.x,size.y)+" "+Math.min(240,hz)+" "+model.substring(0,Math.min(32,model.length()));

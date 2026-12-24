@@ -10,7 +10,7 @@
     dispatch_async(self.worker,^{
         BOOL ok=NO;
         NSString *path=[NSBundle.mainBundle pathForResource:@"TabBridgeViewer" ofType:@"apk"];
-        NSString *file=[NSString stringWithFormat:@"TabBridgeViewer-1.0.0-%@.apk",[NSUUID.UUID.UUIDString substringToIndex:8]];
+        NSString *file=[NSString stringWithFormat:@"TabBridgeViewer-1.1.0-%@.apk",[NSUUID.UUID.UUIDString substringToIndex:8]];
         NSString *remote=[@"/sdcard/Download/" stringByAppendingString:file];
         if(path&&[serial isEqual:cableID()]){
             pairedUSB(serial,@[@"push",path,remote],&ok);
@@ -37,7 +37,7 @@
                     if(installed)[self viewerInstalled:name];
                     else {
                         NSAlert *check=[NSAlert new];check.messageText=@"Installation not confirmed";
-                        check.informativeText=@"Open the APK in Downloads on the same device. Keep USB connected until Android finishes installing Viewer 1.0.0.";
+                        check.informativeText=@"Open the APK in Downloads on the same device. Keep USB connected until Android finishes installing Viewer 1.1.0.";
                         [self say:check.messageText detail:check.informativeText];[check runModal];
                     }
                 });

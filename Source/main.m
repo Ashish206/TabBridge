@@ -11,7 +11,21 @@
 #import <ServiceManagement/ServiceManagement.h>
 #define prefs [NSUserDefaults standardUserDefaults]
 
-@interface Bridge:NSObject<NSApplicationDelegate>
+@interface Bridge:NSObject<NSApplicationDelegate,NSWindowDelegate>
+@property(copy) NSString *resumeKey;
+@property(copy) NSData *resumeOwner;
+@property double resumeUntil,nextProbe;
+@property BOOL cableBusy,updating;
+@property(strong) NSStatusItem *tray;
+@property(strong) NSMenuItem *trayToggle,*trayState;
+@property(strong) NSTextField *headline,*homeHint,*deviceVersion,*health,*updateLabel;
+@property(strong) NSButton *fixTouch,*smartUSB,*textShare,*checkRelease;
+@property(strong) NSSwitch *quality,*background,*weekly;
+@property(strong) NSImageView *statusIcon;
+@property(strong) NSPanel *dashboard;
+@property(strong) NSTextField *gauge;
+@property(copy) NSString *releaseTag;
+
 @property(strong) TBHost *host;
 @property(strong) TBTVInstaller *tv;
 @property(strong) NSButton *tvButton;
@@ -78,6 +92,7 @@
 @end
 @implementation Bridge
 #import "Interface.h"
+#import "Desk.h"
 #import "Devices.h"
 #import "Switch.h"
 #import "Direct.h"
@@ -110,7 +125,7 @@
     if(!device)return;
     if(tbDefault(TBIn)!=device){
         NSAlert *a=[NSAlert new];a.messageText=@"Use TabBridge as the Mac input?";
-        a.informativeText=@"Apps using the default microphone will hear silence until you approve Start mic on your tablet. Select the built-in microphone in Sound to switch back.";
+        a.informativeText=@"Apps using the default microphone will hear silence until you approve Start mic on your device. Select the built-in microphone in Sound to switch back.";
         [a addButtonWithTitle:@"Cancel"];[a addButtonWithTitle:@"Select and ask"];
         if([a runModal]!=NSAlertSecondButtonReturn||r!=self.relay||self.locked||r.ended||!tbSelect(TBIn,device))return;
     }
@@ -150,20 +165,21 @@
     BOOL answering=r.askDeadline>now||(r.promptSent>0&&now-r.promptSent<10);
     BOOL controls=active&&r.controlsSeen>0&&now-r.controlsSeen<3;
     self.askMic.enabled=device&&controls&&!r.micBusy&&!answering;
-    self.askMic.title=r.micLive?@"Mic on":answering?@"Request sent":@"Ask on tablet…";
-    self.touchStatus.stringValue=!self.touchBox.state?@"Off  ·  View only":!AXIsProcessTrusted()?@"Allow TabBridge in Privacy → Device Control.":@"Tap three fingers for the keyboard and mic.";
-    NSString *mic=@"Install TabBridgeAudio to use the tablet mic.";
+    self.askMic.title=r.micLive?@"Mic on":answering?@"Request sent":@"Ask on device…";
+    self.fixTouch.hidden=!self.touchBox.state||AXIsProcessTrusted();
+    self.touchStatus.stringValue=!self.touchBox.state?@"Off  ·  View only":!AXIsProcessTrusted()?@"Permission needed to control this Mac.":@"Ready. Tap the floating menu for controls.";
+    NSString *mic=@"Install TabBridgeAudio to use the device mic.";
     if(device){
         if(tbDefault(TBIn)!=device)mic=@"Select TabBridge in Sound → Input.";
-        else if(!active)mic=@"Ready  ·  Connect your tablet to use the mic.";
+        else if(!active)mic=@"Ready  ·  Connect your device to use the mic.";
         else if(r.micLive){
             int peak=r.micPeak;
             mic=peak>0?[NSString stringWithFormat:@"Live  ·  %.0f dBFS  ·  48 kHz",20*log10(peak/32768.)]:@"Live  ·  Silent. Check Android microphone access.";
         }else if(r.micIssue.length)mic=r.micIssue;
-        else if(r.micBusy)mic=@"Connecting to tablet microphone…";
-        else if(answering)mic=@"Tap Start mic on the tablet to approve.";
-        else if(controls)mic=@"Off  ·  Ask here or tap three fingers → Mic on the tablet.";
-        else mic=@"Off  ·  Open the updated Viewer or tap three fingers → Mic.";
+        else if(r.micBusy)mic=@"Connecting to device microphone…";
+        else if(answering)mic=@"Tap Start mic on the device to approve.";
+        else if(controls)mic=@"Off  ·  Ask here or choose Mic in the Viewer menu.";
+        else mic=@"Off  ·  Open the Viewer, then select Microphone in its menu.";
     }
     if(![self.micStatus.stringValue isEqual:mic])self.micStatus.stringValue=mic;
     if(![self.soundStatus.stringValue isEqual:description])self.soundStatus.stringValue=description;
@@ -208,10 +224,10 @@
     NSMenu *bar=[NSMenu new];NSMenuItem *item=[bar addItemWithTitle:@"TabBridge" action:nil keyEquivalent:@""];
     item.submenu=[NSMenu new];[item.submenu addItemWithTitle:@"Quit TabBridge" action:@selector(terminate:) keyEquivalent:@"q"];NSApp.mainMenu=bar;
     self.window=[[NSWindow alloc]initWithContentRect:NSMakeRect(0,0,TBWidth,TBHeight) styleMask:NSWindowStyleMaskResizable|NSWindowStyleMaskTitled|NSWindowStyleMaskClosable|NSWindowStyleMaskMiniaturizable backing:NSBackingStoreBuffered defer:NO];
-    self.window.title=@"TabBridge 1.0.0";self.window.releasedWhenClosed=NO;
+    self.window.delegate=self;self.window.title=@"TabBridge 1.1.0";self.window.releasedWhenClosed=NO;
     tbRemember(prefs,NO);[self buildControls];
     NSMenuItem *help=[item.submenu insertItemWithTitle:@"How to use TabBridge" action:@selector(guide) keyEquivalent:@"?" atIndex:0];help.target=self;
-    [self wrapSettings];[self.window makeKeyAndOrderFront:nil];[NSApp activateIgnoringOtherApps:YES];
+    [self installTray];[self wrapSettings];[self.window makeKeyAndOrderFront:nil];[NSApp activateIgnoringOtherApps:YES];
     [self ready];
     if(self.wifiMode)[self armWifi];else if(adbPath())[self probe];
     [self wifiTick];
@@ -232,7 +248,7 @@
     self.test.enabled=self.permission.enabled=!self.waiting&&!self.relay;
     BOOL editable=!self.waiting&&(!self.relay||(self.live&&!self.testing&&!self.testTime));
     self.renderer.enabled=self.mode.enabled=self.rates.enabled=self.scale.enabled=self.side.enabled=self.crispBox.enabled=self.resetButton.enabled=editable;
-    self.applyButton.title=self.relay.wireless?@"Apply & disconnect":@"Apply & reconnect";
+    self.applyButton.title=@"Apply & reconnect";
     self.applyButton.enabled=editable&&self.live&&self.edited;
     self.viewer.enabled=!self.waiting;
     self.checkMotion.enabled=self.live&&!self.testing&&self.relay.adaptive;
@@ -474,12 +490,14 @@
     self.relay.peakFPS=0;[self refresh];self.checkMotion.enabled=NO;
 }
 -(void)sleep:(NSNotification*)n{
-    self.inSleep=YES;[self.host stop];self.host=nil;
+    self.resumeKey=nil;self.relay.allowText=NO;self.inSleep=YES;[self.host stop];self.host=nil;
     if(self.relay){[self finish:@"Mac asleep" detail:@"The paired device will reconnect after wake if enabled."];self.skipAuto=NO;}
 }
 -(void)wake:(NSNotification*)n{self.inSleep=NO;}
 -(void)clear{
+    self.resumeKey=nil;self.resumeOwner=nil;self.resumeUntil=0;self.requestUntil=0;self.smartUSB.hidden=YES;
     if(self.relay){
+        self.relay.allowText=NO;
         if(self.live&&!self.testing)tbHistory(prefs,self.model,@"Disconnected",self.relay.wireless?[prefs dataForKey:@"wifiKey"]:tbWiredMatch(prefs,self.serial,self.relay.usbIdentity)[@"wifiKey"]);
         [self.transport selectItemAtIndex:self.relay.wireless?1:0];
         if(self.switching&&!self.relay.wireless){[self.host stop];self.host=nil;}
@@ -499,7 +517,18 @@
 -(void)finish:(NSString*)title detail:(NSString*)msg{
     self.skipAuto=YES;[self clear];self.waiting=NO;[self refresh];[self say:title detail:msg];
 }
--(BOOL)applicationShouldTerminateAfterLastWindowClosed:(NSApplication*)app{return YES;}
+-(BOOL)applicationShouldTerminateAfterLastWindowClosed:(NSApplication*)app{return !self.background.state;}
+-(BOOL)windowShouldClose:(NSWindow*)win{
+    if(win==self.window&&self.background.state){[win orderOut:nil];return NO;}
+    return YES;
+}
+-(BOOL)applicationShouldHandleReopen:(NSApplication*)app hasVisibleWindows:(BOOL)visible{[self showDesk];return YES;}
+-(void)allowRecovery{
+    if(!self.relay.wireless||self.locked||!self.live||self.switching)return;
+    NSString *key=self.relay.key;NSData *owner=[prefs dataForKey:@"wifiKey"];
+    [self clear];self.resumeOwner=owner;self.resumeKey=key;
+    self.resumeUntil=NSProcessInfo.processInfo.systemUptime+45;
+}
 -(void)applicationWillTerminate:(NSNotification*)n{
     [self.tv.tools stop];[self.host stop];[self clear];dispatch_semaphore_t sem=dispatch_semaphore_create(0);
     dispatch_async(self.worker,^{dispatch_semaphore_signal(sem);});
@@ -542,7 +571,7 @@
 -(void)startScreen:(Relay*)r panel:(CGSize)panel hz:(int)hz model:(NSString*)model{
             self.edited=NO;
             r.audioEnabled=NO;
-            r.touch=self.touchBox.state&&!self.locked;
+            r.autoQuality=self.quality.state&&!self.testing;r.touch=self.touchBox.state&&!self.locked;
             int chosen=(int)self.mode.selectedItem.tag;
             TBDesktop plan=tbDesktop(panel,chosen,(int)self.scale.indexOfSelectedItem);
             CGSize size=plan.backing;
@@ -683,6 +712,8 @@
 }
 -(void)monitor:(Relay*)r{
     if(self.relay!=r)return;
+    if(r.deviceDisconnect){[self finish:@"Disconnected from Android" detail:@"Click Connect to start again."];return;}
+    [self cableHint:r];
     double now=NSProcessInfo.processInfo.systemUptime;
     if(!self.testing&&!r.sharingMain&&!self.locked&&r.drawn&&r.connected&&now-r.lastAck<3&&tbActiveDesktop(r.displayID))
         [self.power keep:r.displayID];
@@ -734,8 +765,8 @@
                 [self.dock selectItemAtIndex:CGMainDisplayID()==r.displayID?1:0];
             }
             if(!self.testTime)self.checkMotion.enabled=!self.pendingRoute&&independent(r.displayID)&&!r.sharingMain;
-            if(!r.sharingMain&&CGMainDisplayID()==r.displayID)title=r.wireless?@"Wi-Fi · Tablet is main":@"USB · Tablet is main";
-            if(self.edited)title=r.wireless?@"Apply, then connect on the tablet":@"Apply & reconnect to switch";
+            if(!r.sharingMain&&CGMainDisplayID()==r.displayID)title=r.wireless?@"Wi-Fi · Android is main":@"USB · Android is main";
+            if(self.edited)title=r.wireless?@"Apply to reconnect automatically":@"Apply & reconnect to switch";
             NSString *pipeline=r.crisp&&r.settled?@"Lossless RGB":r.videoPath==1?@"H.264":r.videoPath==2?@"JPEG":r.sharp?@"RGB":@"JPEG";
             NSString *cursor=r.sharp?(r.pointerReady?(r.pointerMoves?@"Pointer active":@"Pointer ready"):@"Starting pointer…"):@"System cursor";
             NSString *quality=r.settled?@"Lossless detail":r.videoWidth&&r.videoPath==1?[NSString stringWithFormat:@"%d px motion",r.videoWidth]:@"Live";
@@ -796,7 +827,7 @@
             if(r.swipeTime&&now-r.swipeTime<4&&!self.testTime&&!self.edited)
                 stats=r.swipeNext?@"Three-finger swipe left  ·  Next Space requested":@"Three-finger swipe right  ·  Previous Space requested";
             NSString *details=[NSString stringWithFormat:@"%@   ·   %d × %d   ·   %@\n%.0f × %.0f workspace  ·  %@  ·  %@\n%@\n%@",path,r.decodedWidth,r.decodedHeight,r.snapped?@"Pixel aligned":@"Fit",box.size.width,box.size.height,edge,hz,hint,self.testTime>0?(r.crisp?[NSString stringWithFormat:@"%@   ·   %u native patches%@",pipeline,r.guardedPatches-self.testRGB,r.exactFrames?[NSString stringWithFormat:@"   ·   %u exact frames",r.exactFrames]:@""]:@""):(stats?:@"")];
-            if(!r.wireless&&!self.edited&&!self.testTime)title=r.sharingMain?@"USB-C · Main screen":CGMainDisplayID()==r.displayID?@"USB-C · Tablet is main":@"USB-C · Extended desktop";
+            if(!r.wireless&&!self.edited&&!self.testTime)title=r.sharingMain?@"USB-C · Main screen":CGMainDisplayID()==r.displayID?@"USB-C · Android is main":@"USB-C · Extended desktop";
             if(self.pendingRoute){
                 title=r.wireless?@"Wi-Fi active · USB-C selected":@"USB-C active · Wi-Fi selected";
                 details=[self routeHelp];
@@ -812,7 +843,7 @@
     }
     if(!self.live&&now-self.started>35){[self finish:@"No picture confirmed" detail:@"Unlock your device and reconnect."];return;}
     if(self.live&&now-r.lastAck>3.2){
-        if(r.wireless){if(now-r.lastAck>7){[self clear];[self wifiStatus];return;}}
+        if(r.wireless){if(now-r.lastAck>7){[self allowRecovery];[self wifiStatus];return;}}
         else if(self.autoLink.state&&!self.testing&&now-self.lastRepair>3.0&&now-r.lastAck<8){
             [self say:@"Reconnecting…" detail:@"Waiting for the same device over USB."];
             [self repairLink:r browser:NO];

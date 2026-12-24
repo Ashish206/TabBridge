@@ -1,33 +1,53 @@
 <div align="center">
   <img src="Android/launcher.png" width="100" alt="TabBridge app icon">
   <h1>TabBridge</h1>
+  <p>Version 1.1.0 &nbsp; · &nbsp; Apple silicon &nbsp; · &nbsp; Android &amp; Android TV</p>
   <p><strong>Use an Android tablet, phone or TV as a second display for your Mac.</strong></p>
   <p>Move a window onto your tablet over USB-C, or put a presentation on your TV over local Wi-Fi.<br>Keep your notes and other windows on the Mac.</p>
-  <p><a href="https://raw.githubusercontent.com/Ashish206/TabBridge/main/downloads/TabBridge-1.0.0-Mac.dmg"><strong>Download for Mac · DMG</strong></a> &nbsp; · &nbsp; <a href="https://raw.githubusercontent.com/Ashish206/TabBridge/main/downloads/TabBridgeViewer-1.0.0.apk"><strong>Download Android APK</strong></a> &nbsp; · &nbsp; <a href="#install-on-mac">Installation guide</a> &nbsp; · &nbsp; <a href="https://github.com/Ashish206/TabBridge/issues/new/choose">Report a bug</a></p>
+  <p><a href="https://raw.githubusercontent.com/Ashish206/TabBridge/v1.1.0/downloads/TabBridge-1.1.0-Mac.dmg"><strong>Download for Mac · DMG</strong></a> &nbsp; · &nbsp; <a href="https://raw.githubusercontent.com/Ashish206/TabBridge/v1.1.0/downloads/TabBridgeViewer-1.1.0.apk"><strong>Download Android APK</strong></a> &nbsp; · &nbsp; <a href="#install-on-mac">Installation guide</a> &nbsp; · &nbsp; <a href="https://github.com/Ashish206/TabBridge/issues/new/choose">Report a bug</a></p>
   <img src="Android/lesson4.png" width="520" alt="A Mac and an Android screen showing independent desktops">
 </div>
 
-> [!IMPORTANT]
-> **Early release with limited hardware testing.** Expect bugs. [See what we tested](#tested-hardware) before relying on TabBridge for a meeting or as your only display. Keep another way to access your Mac during setup.
+[Get started](#quick-start) · [Viewer controls](#viewer-controls) · [Display](#display-settings) · [Gestures](#touch-and-keyboard) · [Audio](#speakers-and-microphone) · [Troubleshooting](#troubleshooting) · [FAQ](#faq) · [Contribute](#contributing)
 
-[Downloads](#downloads) · [Setup](#quick-start) · [Wi-Fi](#wi-fi) · [USB-C](#usb-c) · [TV](#android-tv) · [Display](#display-settings) · [Gestures](#touch-and-keyboard) · [Audio](#speakers-and-microphone) · [How it works](#how-it-works) · [Troubleshooting](#troubleshooting) · [FAQ](#faq) · [Contribute](#contributing)
+> [!IMPORTANT]
+> **Limited hardware testing.** Check the [devices we tried](#tested-hardware) and [known limitations](#known-limitations). Bugs are possible. Keep another way to unlock your Mac and recover the desktop, especially during setup or an upgrade.
 
 ## Downloads
 
 | Install on | File | Requirements |
 | --- | --- | --- |
-| Mac | [TabBridge 1.0.0 · DMG](https://raw.githubusercontent.com/Ashish206/TabBridge/main/downloads/TabBridge-1.0.0-Mac.dmg) | Apple silicon, macOS 14 or later. System audio needs 14.2 or later. |
-| Android phone, tablet or TV | [TabBridge Viewer 1.0.0 · APK](https://raw.githubusercontent.com/Ashish206/TabBridge/main/downloads/TabBridgeViewer-1.0.0.apk) | Android 8 or later, landscape. Keep Android System WebView current. |
+| Mac | [TabBridge 1.1.0 · DMG](https://raw.githubusercontent.com/Ashish206/TabBridge/v1.1.0/downloads/TabBridge-1.1.0-Mac.dmg) | Apple silicon, macOS 14 or later. System audio needs 14.2 or later. |
+| Android phone, tablet or TV | [TabBridge Viewer 1.1.0 · APK](https://raw.githubusercontent.com/Ashish206/TabBridge/v1.1.0/downloads/TabBridgeViewer-1.1.0.apk) | Android 8 or later, landscape. Keep Android System WebView current. |
 
-[SHA-256 checksums](downloads/SHA256SUMS.txt) · [Alternative Mac ZIP](https://raw.githubusercontent.com/Ashish206/TabBridge/main/downloads/TabBridge-1.0.0-Mac.zip)
+[SHA-256 checksums](downloads/SHA256SUMS.txt) · [Alternative Mac ZIP](https://raw.githubusercontent.com/Ashish206/TabBridge/v1.1.0/downloads/TabBridge-1.1.0-Mac.zip)
 
-The DMG and ZIP contain the same Mac app. Pick **one**. If you already have 1.0.0 from the ZIP, you can keep it. The Mac app includes the signed Android Viewer for installation over USB. For Wi-Fi setup without a cable, download the APK directly on Android.
+Choose the DMG or ZIP. Both include the same Mac app and signed Android Viewer. For a wireless setup, download the APK directly on Android. **The Mac app is ad-hoc signed and has no Apple notarization.** Review the [first-launch instructions](#install-on-mac).
+
+## What changed in 1.1.0
+
+| What you want to do | Where to go |
+| --- | --- |
+| Switch to a cable without losing sight of the desktop | Open **••• → Switch to USB-C** on Android. Keep the current session open until the new picture appears. [Switching and recovery](#saved-devices-and-switching) |
+| Get the controls out of the way | Choose **Hide floating icon**. With the keyboard closed, press **Android Back → Show floating icon** to restore it. [Viewer controls](#viewer-controls) |
+| Read live FPS or smooth out a slow connection | Open **Performance** on either device. **Display → Adaptive quality** on the Mac adjusts motion when a link slows down. [Reading the numbers](#performance) |
+| Copy text between devices | Allow [Shared clipboard](#shared-clipboard) for this session, then choose the transfer direction on Android. |
+| Manage a saved screen or find the Mac window | Use **Home → My Devices → Rename** or the display icon in the Mac menu bar. [Mac controls](#mac-controls) |
+
+[All changes in 1.1.0](CHANGELOG.md) · [Offline quick start](QuickStart.txt) · [How it works](#how-it-works)
+
+### Updating from 1.0.0
+
+1. Disconnect and **Quit TabBridge** on the Mac. Drag the updated app into Applications and choose **Replace**. Open that copy.
+2. Update the Viewer over your existing installation using the APK or **Setup → USB device…**. Keep the old app installed to preserve its pairings.
+3. Open **Support → Troubleshoot** on the Mac. Recheck screen capture and, if you use touch, **Audio & Touch → Fix permission…**. Reconnect and check the connected Viewer version under **Support**. Use 1.1.0 on both devices for all session controls.
+4. Future checks are optional. On Mac choose **Support → Check for updates**. On Android choose **Help & support → Check GitHub for updates**. Both apps offer weekly checks, off by default. You choose when to download and install.
 
 ## Install on Mac
 
 ### 1. Open the disk image
 
-Download the **DMG** above. In Finder, go to **Downloads** and double-click `TabBridge-1.0.0-Mac.dmg`. If the window does not open, look under **Locations** in Finder for **TabBridge — Drag to Applications**.
+Download the **DMG** above. In Finder, go to **Downloads** and double-click `TabBridge-1.1.0-Mac.dmg`. If the window does not open, look under **Locations** in Finder for **TabBridge — Drag to Applications**.
 
 ### 2. Drag TabBridge into Applications
 
@@ -66,13 +86,13 @@ When prompted, open **System Settings → Privacy & Security → Screen & System
 
 ## Install on Android
 
-1. For **Wi-Fi**, open the [Viewer APK](https://raw.githubusercontent.com/Ashish206/TabBridge/main/downloads/TabBridgeViewer-1.0.0.apk) on the Android device. For **USB**, use [Install Viewer](#usb-c) from the Mac app. For a TV, see [Android TV](#android-tv).
+1. For **Wi-Fi**, open the [Viewer APK](https://raw.githubusercontent.com/Ashish206/TabBridge/v1.1.0/downloads/TabBridgeViewer-1.1.0.apk) on the Android device. For **USB**, use [Install Viewer](#usb-c) from the Mac app. For a TV, see [Android TV](#android-tv).
 2. If Android asks, allow installation from the browser or file manager you used, tap **Install**, then turn that source permission off again. Keep Play Protect enabled. If an update reports a signing conflict, check its source before uninstalling anything. Uninstalling clears saved pairings.
 3. Open **TabBridge Viewer** in landscape. Microphone access is optional. Both renderers are included in this app.
 
 ## Quick start
 
-Open TabBridge on the Mac. For an independent workspace, leave **Share main screen** off and choose **Extended display**.
+Open TabBridge on the Mac. For an independent workspace, choose **Display → Extended display** and leave **Setup → Share main screen** off in Wi-Fi mode. Start with **WebView** and **Auto** resolution.
 
 | If you want to… | Start here |
 | --- | --- |
@@ -83,6 +103,18 @@ Open TabBridge on the Mac. For an independent workspace, leave **Share main scre
 
 > [!NOTE]
 > Microphone access is optional. If you grant it, pressing **Connect** in the Android Viewer can start sharing your microphone. Deny it for display-only use. [Learn how to stop sharing](#speakers-and-microphone).
+
+### Mac controls
+
+| Tab | Use it for |
+| --- | --- |
+| Home | Connection guidance, saved devices, live performance and clipboard access |
+| Display | Resolution, frame rate, UI scale, renderer, placement and quality |
+| Audio & Touch | Speakers, microphone, touch permission and the optional audio driver |
+| Setup | Viewer installation, USB tools, pairing, screen recording and startup preferences |
+| Support | Troubleshooting, app versions, update checks and bug reports |
+
+**Closing the window keeps the session running by default.** Select the display icon in the menu bar to reopen TabBridge, disconnect or quit. Turn off **Setup → Stay in menu bar** to quit when the window closes. **Open at login** starts TabBridge after sign-in.
 
 ### Wi-Fi
 
@@ -119,10 +151,38 @@ The Android debugging code is separate from the 12-character TabBridge check. Di
 <img src="Android/lesson2.png" width="460" alt="My Devices shows saved screens, the current selection and an Add device button">
 
 - **My Devices** saves multiple Android devices on the Mac. The Viewer can also remember multiple Macs. Add another device without forgetting the first. Only one screen can stream at a time.
+- **Rename** an entry on the Mac under **Home → My Devices**, or select a saved Mac on Android and choose **Rename**. Each name stays on the device where you edited it.
 - **Reconnect** by opening the Viewer in the foreground, then choosing **Connect** next to its name on the Mac. The request lasts 30 seconds. You can also choose the matching Mac in the Viewer and tap **Connect**.
 - **History** shows the last 50 local events. Clearing history keeps your pairings. To revoke a device, disconnect it, choose the trash icon and confirm **Forget**. Remove the saved Mac on Android too.
-- **Switch without disconnecting first.** Keep the current connection active. Plug in and authorize USB, or join the same Wi-Fi. Select the new transport at the top of the Mac window. Use the button at the bottom to switch. For first-time wireless setup, choose **Pair & switch** and confirm on Android. Wait for the new picture before unplugging. If needed, use **Cancel switch**. A brief pause is possible. Restart microphone sharing after changing routes.
+- **Switch without disconnecting first.** Plug in and authorize USB, or join the same Wi-Fi. On Android choose **••• → Switch to USB-C** or **Switch to Wi-Fi**. On the Mac, select the new connection at the top and confirm at the bottom. Choose **Pair & switch** if prompted and approve on Android. A cable detection message is a prompt. You decide when to switch. Leave the cable attached until the picture returns. Use **Cancel switch** if needed.
+- **Recover after a short Wi-Fi drop.** Keep the Viewer open in the foreground. It can retry the same paired Mac for up to 42 seconds. Choose **Cancel reconnect** to stop. If the window expires, tap **Connect**. Restart microphone sharing after a switch or recovery.
 - **Pair via USB** is another way to set up Wi-Fi. With the cable attached and no desktop active, select Wi-Fi on the Mac, then **Setup → Pair via USB**. Approve **Pair** on Android within 90 seconds. Unplug once the Viewer reports **Mac online**.
+
+## Viewer controls
+
+Tap **•••** on the right edge of the Android display or press **OK** on the TV remote. You can open the local controls even when Mac touch access is off. The menu includes keyboard shortcuts, connection switching, microphone, volume, clipboard, performance, help and disconnect.
+
+> [!TIP]
+> **Hidden the floating icon?** Close the keyboard. Press Android **Back** or swipe inward from the left or right edge if you use gesture navigation. Choose **Show floating icon**. On TV press **OK**. You can also change this preference from **Help & support** on the Viewer home screen. It stays saved on that device.
+
+### Shared clipboard
+
+1. Connect a trusted device. On Mac select **Home → Enable shared clipboard… → Allow for session**.
+2. Copy plain text on the source device. In the Viewer open **••• → Shared clipboard**.
+3. Select **From Mac** to replace the Android clipboard, or **To Mac** to replace the Mac clipboard. Paste in the destination app.
+
+Each transfer is manual and limited to **16 KB**. Files and images are unsupported. While enabled, the connected Viewer can read or replace Mac clipboard text. Avoid passwords and other sensitive content. Turn sharing off from **Home** when finished. It switches off on disconnect, lock or transport change.
+
+### Performance
+
+Open **Home → Performance** on Mac or **••• → Performance** on Android. Move a window or scroll while reading the numbers.
+
+| Measurement | How to interpret it |
+| --- | --- |
+| FPS drawn | Frames the Viewer draws each second. An unchanged page can drop to zero. The selected FPS is a target. |
+| Mbps | Current stream traffic. More movement usually requires more bandwidth. |
+| ACK | Includes delivery and the Viewer’s reply. This does not measure physical input-to-screen latency. |
+| Skipped captures | Frames replaced with fresher captures before encoding. This counter alone cannot diagnose packet loss. |
 
 ## Display settings
 
@@ -140,7 +200,8 @@ Start with **Auto**, **WebView** and **Crisp & Clear**. The Mac remembers succes
 | Native (Experimental) | Uses Android MediaCodec and OpenGL ES. Try it for low-latency input. Switch back to WebView if you see flicker, ghosting, flipped frames or missing pixels. |
 | Crisp & Clear | Keeps fine detail in still areas, uses video for larger movement and restores detail after motion. Turning it off favors full-frame video while moving. |
 | Auto settings | Resets resolution, rate, scaling and clarity while keeping the chosen side. |
-| Apply | USB reconnects after applying settings. On Wi-Fi choose Apply & disconnect, then Connect again in the Viewer. |
+| Adaptive quality | On by default. Reduces motion bitrate and frame rate under sustained pressure and raises them as the link recovers. Turn it off to compare a fixed target. |
+| Apply & reconnect | Keep the Viewer open while the stream restarts. If wireless recovery times out, tap Connect on Android. |
 | Test motion | Tests menus and dragging over the real desktop with Crisp & Clear, then tab changes, sliding and scrolling. It does not open actual browser tabs. |
 | Open at login | Starts TabBridge after you sign in. The Mac must be awake and unlocked. |
 
@@ -148,7 +209,7 @@ Start with **Auto**, **WebView** and **Crisp & Clear**. The Mac remembers succes
 
 <img src="Android/lesson5.png" width="470" alt="One finger clicks, two fingers scroll and three fingers switch Spaces">
 
-Enable **Audio & Touch → Touch** and grant **Accessibility** or **Device Control and Data Access** on macOS. This allows broad keyboard and mouse control. Leave it off for viewing only.
+Enable **Audio & Touch → Touch control** and grant **Accessibility** or **Device Control and Data Access** on macOS. This allows broad keyboard and mouse control. Leave it off for viewing only.
 
 | Gesture | Result |
 | --- | --- |
@@ -162,7 +223,7 @@ Enable **Audio & Touch → Touch** and grant **Accessibility** or **Device Contr
 | Swipe three fingers left or right | Switch Spaces or full-screen apps on the selected screen |
 | Swipe three fingers up or down | Open Mission Control or app windows |
 
-Start swipes away from the edge. Create another desktop in Mission Control first and enable the Control-arrow shortcuts. A swipe triggers one system transition. The keyboard bar includes Esc, Tab, arrows, Spotlight, editing, browser and zoom shortcuts. Copy and Paste use the **Mac clipboard**. Android navigation gestures and app-specific shortcuts can take priority.
+Start swipes away from the edge. Create another desktop in Mission Control first and enable the Control-arrow shortcuts. A swipe triggers one system transition. The keyboard bar includes Esc, Tab, arrows, Spotlight, editing, browser and zoom shortcuts. Shortcut-bar Copy and Paste use the **Mac clipboard**. For Android text, use [Shared clipboard](#shared-clipboard). Android navigation gestures and app-specific shortcuts can take priority.
 
 ## Speakers and microphone
 
@@ -185,7 +246,9 @@ For implementation details, see the [Mac relay](Source/Relay.h), [region encoder
 
 ## Tested hardware
 
-These are development observations from pre-release builds. They do not certify every feature on the latest release.
+**1.1.0 checks** used a MacBook Air M4 and Galaxy Tab S9+ (SM-X810). We checked the USB extended desktop at 2800 × 1752, the Performance menu, hiding and restoring the floating icon, and Wi-Fi operation. One USB WebView scrolling test reached 119 distinct FPS at a 120 FPS target. Results vary with content and hardware.
+
+The table also includes earlier development builds. We have not repeated every test on every device for 1.1.0.
 
 | Device | What was checked |
 | --- | --- |
@@ -209,7 +272,7 @@ These are development observations from pre-release builds. They do not certify 
 
 ## Troubleshooting
 
-Select a question to see the steps. You can try these checks without deleting your saved pairings.
+Start with **Support → Troubleshoot** on Mac or **Help & support → Troubleshoot** in the Viewer. Then choose a symptom below. These steps keep your saved pairings.
 
 [App won't open](#opening-and-installing) · [USB, Wi-Fi and TV](#connecting-a-device) · [Display and touch](#picture-performance-and-controls) · [Audio](#sound-and-microphone)
 
@@ -218,8 +281,8 @@ Select a question to see the steps. You can try these checks without deleting yo
 <details>
 <summary><strong>The TabBridge icon keeps bouncing after Open Anyway, or no window appears</strong></summary>
 
-1. Check **Apple menu → About This Mac**. The 1.0.0 download requires an Apple silicon chip and macOS 14 or later. An Intel Mac cannot run this build.
-2. Use **Command + Tab** to select TabBridge. Check Mission Control for a window on another desktop and look for a pending macOS prompt.
+1. Check **Apple menu → About This Mac**. The 1.1.0 download requires an Apple silicon chip and macOS 14 or later. An Intel Mac cannot run this build.
+2. Look for the display icon in the menu bar and choose **Open TabBridge**. If it is missing, use **Command + Tab** to select TabBridge. Check Mission Control for a window on another desktop and look for a pending macOS prompt.
 3. With TabBridge selected, try **Command + Q**. If it is unresponsive, press **Option + Command + Esc**, select only **TabBridge** and choose [Force Quit](https://support.apple.com/en-in/102586). This ends any active display session.
 4. Eject **TabBridge — Drag to Applications** in Finder. Open **Applications** with **Shift + Command + A** and launch the installed app directly. If it is missing, [copy it from the DMG](#install-on-mac) first.
 5. If the icon disappears immediately or still bounces after restarting the Mac, [report a launch issue](#report-a-bug). Include the macOS version, chip, whether the icon stays or disappears, and any exact alert. Choose **Installation or setup** on the form.
@@ -283,6 +346,13 @@ Discovery can find a Cast receiver even when the TV cannot accept an install. Ch
 ### Picture, performance and controls
 
 <details>
+<summary><strong>The floating icon is gone or I cannot transfer clipboard text</strong></summary>
+
+- Close the Android keyboard and press **Back → Show floating icon**. On a TV, press **OK** and choose **Show floating icon**.
+- Use the installed Viewer on both USB and Wi-Fi. Confirm both apps are on 1.1.0. Enable sharing again on Mac **Home** after reconnecting. Try a small piece of plain text and check the [transfer direction](#shared-clipboard).
+</details>
+
+<details>
 <summary><strong>I see a wallpaper, a black screen or the wrong desktop</strong></summary>
 
 | What you see | What to try |
@@ -291,7 +361,7 @@ Discovery can find a Cast receiver even when the TV cannot accept an install. Ch
 | A copy of the Mac when you wanted extra space | Disconnect, turn off **Setup → Share main screen** in Wi-Fi mode, select **Extended display** and reconnect. |
 | The entire picture is black | Unlock the Mac. Use **Setup → Screen recording…** to check the installed TabBridge copy. Reopen it if prompted, then reconnect. Try **WebView** if Native is selected. |
 | Only a video is black | Try moving a Finder window onto the same screen. If it displays normally, the video may be protected against capture. |
-| The picture disappears after changing settings | On Wi-Fi, **Apply & disconnect** ends the session. Tap **Connect** again in the Viewer. |
+| The picture disappears after changing settings | Keep the Viewer in front during **Apply & reconnect**. If the retry ends, tap **Connect**. Check both versions in Mac **Support**. |
 
 </details>
 
@@ -308,7 +378,7 @@ Discovery can find a Cast receiver even when the TV cannot accept an install. Ch
 <details>
 <summary><strong>Touch, typing or three-finger swipes do nothing</strong></summary>
 
-Use the Android Viewer for touch controls. On the Mac, enable **Audio & Touch → Touch** and check **Accessibility** or **Device Control and Data Access** for TabBridge. Only grant this if you want the device to control your Mac.
+Use the Android Viewer for touch controls. On the Mac, enable **Audio & Touch → Touch control** and check **Accessibility** or **Device Control and Data Access** for TabBridge. Only grant this if you want the device to control your Mac.
 
 - Tap with **three fingers** to open the keyboard if a text field does not trigger it.
 - For a sideways swipe, create a second desktop in Mission Control, check the Control-arrow shortcuts and start away from the Android screen edge.
@@ -349,7 +419,7 @@ Yes. Install the standalone APK, then use Pair over Wi-Fi. No USB setup is neede
 <details>
 <summary><strong>Does it use internet data? What is stored?</strong></summary>
 
-Desktop frames stay on the cable or local network. Local traffic can still be substantial. Installing tools and downloading the apps requires a download. Settings, device identities, pairing keys and connection history are stored locally. TabBridge does not save a screen or microphone recording.
+Desktop frames stay on the cable or local network. Local traffic can still be substantial. App downloads, USB tool installation, GitHub update checks and opening a bug report use the internet. An update check reads the public checksum file on GitHub. It does not upload your desktop or clipboard. Settings, device identities, pairing keys and connection history are stored locally. TabBridge does not save a screen or microphone recording.
 </details>
 
 <details>
@@ -366,13 +436,15 @@ To stop, disconnect and quit. To remove access, forget the device on both ends, 
 
 ## Report a bug
 
+Choose **Support → Report a bug** on the Mac or **Help & support → Report a bug** on Android. Copy the details if useful and review them before posting. Nothing is filed automatically.
+
 [Open a bug report](https://github.com/Ashish206/TabBridge/issues/new/choose) after checking [existing issues](https://github.com/Ashish206/TabBridge/issues). Include both app versions, Mac model and macOS version, Android model and OS, connection type, renderer, resolution, FPS target, Crisp & Clear state, steps to reproduce and expected versus actual behavior. For motion bugs, add the Test motion result.
 
 Remove private windows, addresses, device identifiers, pairing codes and keys from screenshots or logs. For a potential security issue, email [findashish6@gmail.com](mailto:findashish6@gmail.com) privately instead of opening a public issue.
 
 ## Contributing
 
-Device reports, documentation corrections and focused fixes are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md), search existing issues, and describe the problem before proposing a large change. For a pull request, include what changed, why, test results and remaining gaps. Device reports are especially helpful for Android TV, different aspect ratios and lower-powered decoders.
+Device reports, documentation corrections and focused fixes are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md), search existing issues, and describe the problem before proposing a large change. Fork the repository, create a branch from the latest `main` and open a pull request for maintainer review. Include what changed, why, test results and remaining gaps. Device reports are especially helpful for Android TV, different aspect ratios and lower-powered decoders.
 
 **License status.** No open-source license has been selected yet. Contact the maintainer before redistributing the project.
 

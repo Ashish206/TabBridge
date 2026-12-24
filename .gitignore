@@ -23,5 +23,5 @@ __pycache__/
 .env
 .env.*
 *.log
-!downloads/TabBridge-1.0.0-Mac.zip
-!downloads/TabBridgeViewer-1.0.0.apk
+!downloads/TabBridge-1.1.0-Mac.zip
+!downloads/TabBridgeViewer-1.1.0.apk

@@ -1,6 +1,18 @@
 // No live network or display. Exercise the sender using a paired local socket.
 #import "Source/Display.h"
+// Isolate the clipboard tests from the user's real clipboard.
+@interface TestTextBoard:NSObject
+@property(copy)NSString *text;
+@end
+@implementation TestTextBoard
++(instancetype)generalPasteboard{static TestTextBoard *b;return b?: (b=[TestTextBoard new]);}
+-(NSString*)stringForType:(NSString*)kind{return self.text;}
+-(BOOL)setString:(NSString*)s forType:(NSString*)kind{self.text=s;return YES;}
+-(void)clearContents{self.text=nil;}
+@end
+#define NSPasteboard TestTextBoard
 #import "Source/Relay.h"
+#undef NSPasteboard
 #include <assert.h>
 int main(){@autoreleasepool{
     alarm(7);
@@ -12,7 +24,27 @@ int main(){@autoreleasepool{
     assert(sendString(tab,[NSString stringWithFormat:@"GET /controls/%@ HTTP/1.1\r\n\r\n",wired.key]));
     char header[1024]={0};
     for(int n=0;n<1023&&!strstr(header,"\r\n\r\n");n++)assert(read(tab,header+n,1)==1);
-    assert(strstr(header,"X-Route: 39"));
+    assert(strstr(header,"X-Route: 39")&&strstr(header,"X-Tools: 11"));
+    assert(sendString(tab,@"V110 READY38\n")&&tbLine(tab,96)&&[wired.viewerBuild isEqual:@"1.1.0"]);
+    assert([[wired tool:@"READ"] isEqual:@"DISABLED"]);
+    assert([[wired tool:@"STATS"] hasPrefix:@"INFO "]);
+    wired.allowText=YES;
+    NSString *encoded=[[@"hello • टेस्ट" dataUsingEncoding:NSUTF8StringEncoding] base64EncodedStringWithOptions:0];
+    assert([[wired tool:[@"WRITE " stringByAppendingString:encoded]] isEqual:@"OK"]);
+    assert([[wired tool:@"READ"] isEqual:[@"TEXT " stringByAppendingString:encoded]]);
+    assert(![[wired tool:@"WRITE %%"] isEqual:@"OK"]);
+    NSString *large=[@"WRITE " stringByAppendingString:[[NSMutableData dataWithLength:16385] base64EncodedStringWithOptions:0]];
+    assert(![[wired tool:large] isEqual:@"OK"]);wired.allowText=NO;
+    NSString *manifest=[[@"0" stringByPaddingToLength:64 withString:@"0" startingAtIndex:0] stringByAppendingString:@"  TabBridge-1.0.0-Mac.dmg\n"];
+    assert([tbPublishedVersion([manifest dataUsingEncoding:NSUTF8StringEncoding]) isEqual:@"1.0.0"]);
+    TBPressure pressure={0};
+    assert(tbAdjust(&pressure,YES,16,95,10)==0&&tbAdjust(&pressure,YES,16,95,10)==1);
+    for(int i=0;i<5;i++)tbAdjust(&pressure,YES,2,27,12);
+    assert(!pressure.tier&&tbNewRelease(@"v1.10.0",@"1.1.0")&&!tbNewRelease(@"v1.1.0-beta",@"1.1.0"));
+    NSData *key=[NSMutableData dataWithLength:65];
+    assert(tbCanResume(wired.key,wired.key,key,key,40,20)&&!tbCanResume(wired.key,wired.key,key,key,40,42));
+    assert(!tbCanResume(wired.key,@"other",key,key,40,20));
+    puts("Private clipboard, stats, recovery, congestion and stable update checks passed.");
     wired.joinUntil=NSProcessInfo.processInfo.systemUptime+4;
     assert(sendString(tab,@"NOWIFI39 -\n")&&[tbLine(tab,96) isEqual:@"JOIN39"]);
     assert(wired.wifiAbsent&&wired.networkChanged&&wired.joinUntil==0);

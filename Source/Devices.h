@@ -57,7 +57,9 @@
             NSString *shortID=[tbDeviceTag(key) substringToIndex:6].uppercaseString;
             tbLabel(card,[NSString stringWithFormat:@"%@  ·  %@ × %@  ·  %@",selected?@"Selected":@"Saved",row[@"wifiW"]?:@"–",row[@"wifiH"]?:@"–",shortID],48,36,avail,19,12,NO);
             tbLabel(card,stamp?[NSString stringWithFormat:@"%@ %@",row[@"last"]?@"Last used":@"Added",date]:@"Saved before this update",48,57,avail,21,12,NO);
-            NSButton *use=[self action:selected&&self.relay.wireless?@"In use":@"Connect" on:card x:w-184 y:27 w:100 call:@selector(selectSaved:)];
+            NSButton *rename=[self action:@"Rename…" on:card x:w-184 y:47 w:100 call:@selector(renameSaved:)];
+            rename.identifier=tbDeviceTag(key);rename.enabled=!self.host.ticket;
+            NSButton *use=[self action:selected&&self.relay.wireless?@"In use":@"Connect" on:card x:w-184 y:10 w:100 call:@selector(selectSaved:)];
             use.identifier=tbDeviceTag(key);use.enabled=!(selected&&self.relay.wireless)&&!self.host.ticket;
             NSButton *del=[NSButton buttonWithImage:[NSImage imageWithSystemSymbolName:@"trash" accessibilityDescription:@"Forget device"] target:self action:@selector(removeSaved:)];
             del.frame=NSMakeRect(w-78,28,37,29);del.bordered=NO;del.contentTintColor=NSColor.systemRedColor;del.identifier=use.identifier;del.toolTip=@"Forget this device";del.enabled=!(selected&&self.relay)&&!self.host.ticket;[card addSubview:del];
@@ -69,6 +71,23 @@
 -(NSDictionary*)rowFor:(NSButton*)sender{
     for(NSDictionary *row in tbSaved(prefs))if([tbDeviceTag(row[@"wifiKey"]) isEqual:sender.identifier])return row;
     return nil;
+}
+-(void)renameSaved:(NSButton*)sender{
+    NSDictionary *row=[self rowFor:sender];if(!row)return;
+    NSAlert *a=[NSAlert new];a.messageText=@"Name this device";a.informativeText=@"Choose a name you’ll recognize. This stays on this Mac.";
+    NSTextField *field=[[NSTextField alloc]initWithFrame:NSMakeRect(0,0,276,26)];field.stringValue=row[@"wifiModel"]?:@"";
+    a.accessoryView=field;a.window.initialFirstResponder=field;[a addButtonWithTitle:@"Save"];[a addButtonWithTitle:@"Cancel"];
+    if([a runModal]!=NSAlertFirstButtonReturn)return;
+    NSString *name=[field.stringValue stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+    if(!name.length||name.length>36){NSBeep();return;}
+    row=[self rowFor:sender];if(!row)return;
+    NSMutableArray *all=[tbSaved(prefs) mutableCopy];NSMutableDictionary *copy=[row mutableCopy];copy[@"wifiModel"]=name;
+    all[[all indexOfObject:row]]=copy;[prefs setObject:all forKey:@"devices41"];
+    if([row[@"wifiKey"] isEqual:[prefs dataForKey:@"wifiKey"]]){
+        [prefs setObject:name forKey:@"wifiModel"];
+        if(self.wifiMode){self.model=name;if(!self.relay)[self restoreSelected];else self.deviceLabel.stringValue=name;}
+    }
+    [self drawDevices];
 }
 -(void)clearHistory{
     NSAlert *a=[NSAlert new];a.messageText=@"Clear connection history?";a.informativeText=@"Pairings will stay saved.";
@@ -90,6 +109,7 @@
 }
 -(BOOL)prepareSelection{
     if(self.locked||self.inSleep||self.waiting||self.installBusy||self.switching||self.host.nearby||self.host.ticket)return NO;
+    self.resumeKey=nil;
     if(self.relay){
         NSAlert *a=[NSAlert new];a.messageText=@"Disconnect the current display?";
         a.informativeText=@"Keep this Mac in view to complete the switch. Your saved devices will stay paired.";
@@ -115,7 +135,7 @@
     if(!row)return;
     if(!CGPreflightScreenCaptureAccess()){[self request];return;}
     self.requestUntil=NSProcessInfo.processInfo.systemUptime+30;
-    [self say:[@"Ready for " stringByAppendingString:row[@"wifiModel"]] detail:@"Open Viewer 1.0.0 on your device within 30 seconds or tap Connect in the Viewer. No pairing code needed."];
+    [self say:[@"Ready for " stringByAppendingString:row[@"wifiModel"]] detail:@"Open Viewer 1.1.0 on your device within 30 seconds or tap Connect in the Viewer. No pairing code needed."];
 }
 -(void)installDriver{
     if(tbTablet()){self.driverButton.enabled=NO;self.driverButton.title=@"Audio driver installed";return;}

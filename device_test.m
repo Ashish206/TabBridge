@@ -29,7 +29,7 @@ int main(void){@autoreleasepool{
     assert(tbXiaomi(@"Xiaomi")&&tbXiaomi(@"Redmi")&&tbXiaomi(@"POCO")&&!tbXiaomi(@"Samsung"));
     assert(tbInstallRestricted(@"Failure [INSTALL_FAILED_USER_RESTRICTED: Install canceled by user]"));
     assert(tbInstallRestricted(@"Install via USB is disabled")&&!tbInstallRestricted(@"INSTALL_FAILED_UPDATE_INCOMPATIBLE"));
-    assert(tbViewerVersion(@"  versionCode=19 minSdk=26 targetSdk=34")&&!tbViewerVersion(@"versionCode=18")&&!tbViewerVersion(@"versionCode=190")&&!tbViewerVersion(@"versionCode=10"));
+    assert(tbViewerVersion(@"  versionCode=20 minSdk=26 targetSdk=34")&&!tbViewerVersion(@"versionCode=18")&&!tbViewerVersion(@"versionCode=200")&&!tbViewerVersion(@"versionCode=10"));
     printf("USB install timeout, Xiaomi detection, restriction messages and package version checks passed\n");
     assert(CGSizeEqualToSize(tbPanel(@"Physical size: 1080x2400"),CGSizeMake(2400,1080)));
     assert(CGSizeEqualToSize(tbPanel(@"Physical size: 1440x3200\nOverride size: 1080x2400"),CGSizeMake(2400,1080)));

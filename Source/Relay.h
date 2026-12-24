@@ -30,6 +30,7 @@ static BOOL sendFrame(int fd,NSData *data){
 #import "AudioRoute.h"
 #import "Handoff.h"
 #import "Sound.h"
+#import "LinkHealth.h"
 @interface Relay:NSObject<SCStreamOutput,SCStreamDelegate>{
     atomic_bool _wakePosted;
     TBChanges _redrawn;
@@ -38,6 +39,11 @@ static BOOL sendFrame(int fd,NSData *data){
     double _pressTime;
     CGPoint _pressPosition;
 }
+@property(atomic) BOOL autoQuality,allowText,deviceDisconnect,cableReady;
+@property(atomic) int tier,displayRate;
+@property(atomic) double mbps,ackMS;
+@property(atomic) unsigned skipped;
+@property(atomic,copy) NSString *viewerBuild;
 @property(atomic) BOOL micBusy,micAllowed,micLive,deviceOnly;
 @property(atomic) BOOL playerReady;
 @property(atomic) int micPeak;
@@ -108,6 +114,41 @@ static BOOL sendFrame(int fd,NSData *data){
 @end
 
 @implementation Relay
+-(NSString*)metrics{
+    NSString *path=self.nativeActive?@"Native":self.fullApp?@"WebView":@"Browser";
+    return [NSString stringWithFormat:@"%@  ·  %@  ·  %d × %d\n%d FPS drawn  /  %d target  ·  %.1f Mbps video\n%@  ·  %u captures skipped\n%@  ·  %@",
+        self.wireless?@"Wi-Fi":@"USB-C",path,(int)self.decodedWidth,(int)self.decodedHeight,self.displayRate,self.fps,self.mbps,
+        self.ackMS>0?[NSString stringWithFormat:@"%.0f ms frame ACK",self.ackMS]:@"Waiting for frames",self.skipped,
+        self.autoQuality?(@[@"Full quality",@"Balanced",@"Saving bandwidth"][MIN(2,MAX(0,self.tier))]):@"Fixed quality",
+        self.settled?@"Still detail":@"Motion"];
+}
+// An explicit one-shot action from the Viewer. Clipboard data never goes
+// into URLs, history, telemetry or preferences. No background polling.
+-(NSString*)tool:(NSString*)action{
+    if(self.ended||!self.drawn)return @"NO";
+    if([action isEqual:@"STATS"])return [@"INFO " stringByAppendingString:[[[self metrics] dataUsingEncoding:NSUTF8StringEncoding] base64EncodedStringWithOptions:0]];
+    if([action isEqual:@"LEAVE"]){self.deviceDisconnect=YES;return @"OK";}
+    if(!self.allowText)return @"DISABLED";
+    if(![action isEqual:@"READ"]&&![action hasPrefix:@"WRITE "])return @"NO";
+    __block NSString *answer=@"EMPTY";
+    void (^transfer)(void)=^{
+        if(!self.allowText||self.ended)return;
+        NSPasteboard *board=NSPasteboard.generalPasteboard;
+        if([action isEqual:@"READ"]){
+            NSData *d=[[board stringForType:NSPasteboardTypeString] dataUsingEncoding:NSUTF8StringEncoding];
+            if(d.length>16384)answer=@"LONG";
+            else if(d.length)answer=[@"TEXT " stringByAppendingString:[d base64EncodedStringWithOptions:0]];
+        }else{
+            NSData *d=[[NSData alloc]initWithBase64EncodedString:[action substringFromIndex:6] options:0];
+            NSString *s=[[NSString alloc]initWithData:d encoding:NSUTF8StringEncoding];
+            if(d.length&&d.length<=16384&&s.length){
+                [board clearContents];answer=[board setString:s forType:NSPasteboardTypeString]?@"OK":@"NO";
+            }
+        }
+    };
+    if(NSThread.isMainThread)transfer();else dispatch_sync(dispatch_get_main_queue(),transfer);
+    return answer;
+}
 -(instancetype)init {
     if((self=[super init])){
         _key=NSUUID.UUID.UUIDString;
@@ -350,11 +391,19 @@ static BOOL sendFrame(int fd,NSData *data){
         return NO;
     }
     if(onWifi!=self.wireless&&!self.candidate.probed)return NO;
+    if([path isEqual:[@"/tools/" stringByAppendingString:self.key]]){
+        if(onWifi!=self.wireless||self.ended||!self.drawn||!sendString(fd,[ok stringByAppendingString:@"Content-Type: text/plain\r\n\r\n"]))return NO;
+        NSString *action=tbLine(fd,21856);
+        if(action)sendString(fd,[[self tool:action] stringByAppendingString:@"\n"]);
+        return NO;
+    }
     if([path isEqual:[@"/controls/" stringByAppendingString:self.key]]){
-        if(!sendString(fd,[ok stringByAppendingString:@"Content-Type: text/plain\r\nX-Route: 39\r\n\r\n"]))return NO;
+        if(!sendString(fd,[ok stringByAppendingString:@"Content-Type: text/plain\r\nX-Route: 39\r\nX-Tools: 11\r\n\r\n"]))return NO;
         while(!self.ended){@autoreleasepool{
             NSString *state=tbLine(fd,96);
             if(!state)break;
+            BOOL tools=[state hasPrefix:@"V110 "];
+            if(tools){self.viewerBuild=@"1.1.0";state=[state substringFromIndex:5];}
             BOOL wired=!onWifi&&!self.wireless;
             BOOL modern=wired&&([state hasPrefix:@"READY39 "]||[state hasPrefix:@"NOWIFI39 "]);
             if(modern){
@@ -382,7 +431,8 @@ static BOOL sendFrame(int fd,NSData *data){
             if(!line&&modern&&self.joinUntil>now){self.joinUntil=0;line=@"JOIN39";}
             if(!line&&modern)line=[self.enrollment take:now];
             if(!line&&ready&&[self takeMicRequest:now])line=@"ASK";
-            if(!line&&current&&onWifi==self.wireless&&[self pictureOnWifi:onWifi])line=@"LIVE";
+            if(!line&&current&&onWifi==self.wireless&&[self pictureOnWifi:onWifi])
+                line=tools&&onWifi&&self.cableReady?@"LIVE USB":@"LIVE";
             if(!sendString(fd,[(line?:@"OK") stringByAppendingString:@"\n"]))break;
         }}
         return NO;
@@ -497,6 +547,10 @@ static BOOL sendFrame(int fd,NSData *data){
     id reference=nil;
     __block MonitorEncoder *encoder=nil;__block TBMotionScaler *scaler=nil;
     unsigned seq=0,observed=0;
+    TBPressure pressure={0};double sentAt[32]={0},window=NSProcessInfo.processInfo.systemUptime;
+    double writes=0,acks=0,bytes=0;int frames=0,ackCount=0;
+    unsigned paints=self.paintCount,processed=self.captures;
+    self.tier=0;self.displayRate=0;self.ackMS=0;self.mbps=0;
     double lastSent=0,changed=0,lastProgress=0;
     id last=nil;Raster *exact=nil;CIContext *jpeg=nil;
     __block BOOL tried=!avc;
@@ -534,7 +588,20 @@ static BOOL sendFrame(int fd,NSData *data){
     while(!self.ended&&self.generation==current){@autoreleasepool{
         double now=NSProcessInfo.processInfo.systemUptime;
         id currentPixel=self.pixel;
-        if(observed!=self.confirmed){observed=self.confirmed;lastProgress=now;}
+        if(observed!=self.confirmed){
+            observed=self.confirmed;lastProgress=now;
+            double stamp=sentAt[observed%32];
+            if(stamp&&self.lastAck>=stamp){acks+=(self.lastAck-stamp)*1000;ackCount++;}
+        }
+        if(now-window>=1){
+            double elapsed=now-window;
+            unsigned drawn=self.paintCount;
+            self.displayRate=drawn>=paints?(int)lround((drawn-paints)/elapsed):0;
+            paints=drawn;self.mbps=bytes*8./elapsed/1e6;self.ackMS=ackCount?acks/ackCount:0;
+            int tier=tbAdjust(&pressure,self.autoQuality,frames?writes/frames:0,self.ackMS,frames);
+            if(tier!=self.tier){[encoder budget:tier];self.tier=tier;}
+            bytes=writes=acks=0;frames=ackCount=0;window=now;
+        }
         if(seq>observed&&now-lastProgress>6)break;
         NSData *packet=nil;
         // Drag onset to first canvas acknowledgement, never logged to disk.
@@ -593,7 +660,15 @@ static BOOL sendFrame(int fd,NSData *data){
         // Allow the next small patch while its predecessor is being drawn.
         // A confirmed opening uses the normal hardware pipeline immediately.
         unsigned depth=bands?(dragging?3:4):dragging?4:protected&&!animating?2:(pipelined?6:5);
-        if(!packet&&currentPixel&&(!inFlight||encoder)&&inFlight<3&&seq+inFlight<observed+depth){
+        if(self.tier)depth=MIN(depth,self.tier==2?2:3);
+        BOOL paced=self.tier&&!protected&&!dragging&&!inFlight&&currentPixel!=last&&
+            now-lastSent<1./MIN(self.fps,self.tier==2?30:60);
+        if(!paced&&!packet&&currentPixel&&(!inFlight||encoder)&&inFlight<3&&seq+inFlight<observed+depth){
+            if(currentPixel!=last){
+                unsigned latest=self.captures;
+                if(latest>processed+1)self.skipped+=latest-processed-1;
+                processed=latest;
+            }
             CVPixelBufferRef image=(__bridge CVPixelBufferRef)currentPixel;
             int w=(int)CVPixelBufferGetWidth(image),h=(int)CVPixelBufferGetHeight(image);
             BOOL openingPending=opening.first||opening.last;
@@ -884,7 +959,11 @@ static BOOL sendFrame(int fd,NSData *data){
             }
         }
         if(packet){
+            double stamp=NSProcessInfo.processInfo.systemUptime;
+            sentAt[(seq+1)%32]=stamp;
             if(self.ended||current!=self.generation||!sendFrame(fd,packet))break;
+            writes+=1000*(NSProcessInfo.processInfo.systemUptime-stamp);
+            bytes+=packet.length+4;frames++;
             if(seq==observed)lastProgress=now;
             seq++;lastSent=now;
             if(seq==1&&self.crisp&&!tried&&currentPixel){

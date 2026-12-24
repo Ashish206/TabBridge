@@ -45,11 +45,11 @@ REBUILD=1 python3 -B Android/build.py
 ## Making a change
 
 1. Follow the [build instructions](#build-from-source) on a Mac. Keep the Android signing directory outside version control.
-2. Create a focused branch. Explain the user-visible problem in the issue or pull request.
+2. Fork TabBridge on GitHub. Create a focused branch on your fork from the latest upstream `main`. Explain the user-visible problem in the issue or pull request.
 3. Change the smallest relevant component. When you change the wire format, check how an older Viewer or Mac behaves.
 4. Run `./Tests.command` after building. Run `./encoder-tests/verify.sh` for rendering or codec changes. Record skipped tests and why.
 5. Document any permission or setup changes. Update the offline instructions if an action moves or changes name.
-6. Open a pull request against `main`. Include the related issue, a short reproduction, before and after results and any known regressions. Leave release binaries and checksums to the maintainer.
+6. Open a pull request from your branch against `Ashish206/TabBridge:main` for maintainer review and merge. Include the related issue, a short reproduction, before and after results and any known regressions. Leave release binaries and checksums to the maintainer.
 
 ## Manual checks
 
@@ -62,6 +62,10 @@ Choose the rows that match your change. State what you actually tested.
 | Rendering | Record renderer, workspace, output size, target FPS and distinct Viewer FPS separately. Test both renderers when possible. |
 | Input | Try right-click, momentum scroll, a text field, the manual keyboard, Spaces and view-only mode. |
 | Audio | Check routing and cleanup on disconnect. Test mic permission allowed and denied. Do not record anyone without consent. |
+| Session menu | Hide the floating icon. With the keyboard closed, press Back and restore it. Test TV OK and view-only mode. |
+| Sharing | Use disposable text only. Test both directions, the 16 KB limit and disabled access after a switch or lock. |
+| Recovery | Try a short Wi-Fi interruption, cancel the retry, reconnect after a timeout and confirm the mic stays off after recovery. |
+| Support | Check offline troubleshooting, manual update checks and redaction of copied diagnostics. |
 | TV | Choose by name, confirm the model, install, disable debugging and reconnect with the remote. Check a TV that cannot install over the network if available. |
 
 Do not commit APK signing keys, Mac identities, downloaded SDKs, arbitrary device logs, screenshots of personal desktops or new binary builds.

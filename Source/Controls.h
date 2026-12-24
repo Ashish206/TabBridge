@@ -75,7 +75,7 @@
     }
     if(!self.live||self.testing||!self.edited||self.testTime)return;
     if(self.relay.wireless){
-        [prefs setObject:[self choices] forKey:tbDeviceKey(self.serial)];[self clear];[self wifiStatus];return;
+        [prefs setObject:[self choices] forKey:tbDeviceKey(self.serial)];[self allowRecovery];[self wifiStatus];return;
     }
     self.applySerial=self.serial;
     [self clear];[self begin:NO];

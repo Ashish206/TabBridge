@@ -1,6 +1,11 @@
-TabBridge 1.0.0 for Mac  •  Viewer 1.0.0 for Android
+TabBridge 1.1.0 for Mac  •  Viewer 1.1.0 for Android
 Apple silicon, macOS 14+  /  Android 8+ in landscape
 https://github.com/Ashish206/TabBridge
+
+Updating an existing setup
+Quit TabBridge on the Mac and replace it in Applications. Install the APK
+over the existing Viewer to preserve saved devices. Use Mac Support to check
+the connected version. Keep both apps on 1.1.0.
 
 Before you start
 This Mac app is ad-hoc signed. It is not Apple Developer ID signed or notarized.
@@ -35,6 +40,25 @@ Leave Share main screen off for an independent desktop. Move the pointer
 past the selected edge. Try Auto and WebView first. Use Audio & Touch for
 optional controls. Touch needs macOS Device Control or Accessibility access.
 The audio driver is optional. It requires admin approval and is not notarized.
+
+4  During a session
+   Tap ••• or press TV OK for controls. If you hid the icon, close the
+   keyboard, press Android Back or TV OK and choose Show floating icon.
+   Switch between USB-C and Wi-Fi before disconnecting. Keep the cable
+   connected until the new image appears. After a short Wi-Fi drop, leave
+   Viewer open for up to 42 seconds. Restart the mic if you want to share it.
+   For live FPS open Performance. Adaptive quality is on by default.
+
+5  Clipboard and privacy
+   On Mac Home, enable shared clipboard only for a trusted session. Choose
+   ••• → Shared clipboard → From Mac or To Mac to move up to 16 KB of plain
+   text. The receiving clipboard is replaced. Avoid sensitive text.
+
+6  Help and updates
+   Use Mac Support or Android Help & support for troubleshooting, release
+   checks or bug reports. Weekly checks are optional. Install updates manually.
+   Closing the Mac window keeps TabBridge running by default. Choose Open
+   TabBridge or Quit TabBridge from the menu bar display icon.
 
 One Android screen at a time. The Mac must be awake, unlocked and signed in.
 Use the information button for gestures. Report bugs with device models and
